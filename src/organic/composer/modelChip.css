@@ -1,0 +1,133 @@
+/* W4-10, OrbitChip.dc.html. The lift uses the same sampled Dock hover spring as splitPicker.css.
+   Ink and glass use the composer's existing .12s hover timing (.oc-bar-grip). */
+.oc-model-chip {
+  --chip-lift: 360ms linear(0, .23, .566, .801, .927, .982, 1.001, 1.005, 1.004, 1.002, 1);
+  --chip-gap: 8px;
+  --chip-left: 6px;
+  --chip-right: 10px;
+  --chip-right-lit: 12px;
+  --chip-planet-size: 16px;
+  --chip-planet-scale: 1.125;
+  --chip-tail-space: 0px;
+  --chip-body: calc(var(--chip-planet-size) + var(--chip-tail-space));
+  --chip-version: #8a9398;
+  --chip-planet: radial-gradient(circle at 35% 30%, #e1e4e6, #9da3a7 48%, #565d62 100%);
+  --chip-glow: 0 0 5px rgba(182, 191, 199, .24);
+  --chip-glow-lit: 0 0 8px rgba(182, 191, 199, .42);
+  all: unset; box-sizing: border-box; min-width: 0; flex: 0 0 auto;
+  display: inline-flex; align-items: center; height: 28px; padding: 0 var(--chip-right) 0 var(--chip-left);
+  border: 1px solid rgba(var(--oc-ink-rgb), .09); border-radius: 14px; background: rgba(var(--oc-ink-rgb), .06);
+  color: #dfe4e8; font: 400 12px/16px var(--oc-font); white-space: nowrap; cursor: default;
+  interpolate-size: allow-keywords;
+  transition: height var(--chip-lift), border-radius var(--chip-lift), padding-right var(--chip-lift),
+    background-color .12s ease, border-color .12s ease, color .12s ease, box-shadow .12s ease;
+}
+/* S3002-04 W5-02 (board 3 chip, drawn at 1.4x with a 20 px planet; here the planet is 16, so x 0.8): room for the tail
+   (board 10 -> half a planet); Ultrafast's tail is 1.5x as long, as before. */
+.oc-model-chip[data-speed="2"] { --chip-tail-space: calc(var(--chip-planet-size) / 2); --chip-left: 4px; }
+.oc-model-chip[data-speed="3"] { --chip-tail-space: var(--chip-planet-size); --chip-left: 4px; }
+.oc-model-chip.compact {
+  --chip-gap: 3px;
+  --chip-left: 4px;
+  --chip-right: 4px;
+  --chip-right-lit: 4px;
+  --chip-planet-size: 14px;
+  --chip-planet-scale: 1.142857;
+  font-size: 10.5px;
+}
+.oc-model-chip[data-family="sol"] {
+  --chip-planet: radial-gradient(circle at 40% 35%, #fff4cf 0%, #ffc552 40%, #e0841f 80%);
+  --chip-glow: 0 0 8px rgba(255, 190, 80, .55);
+  --chip-glow-lit: 0 0 10px rgba(255, 190, 80, .7);
+}
+.oc-model-chip[data-family="terra"] {
+  --chip-planet: radial-gradient(circle at 35% 30%, #9fd6ff 0%, #3c8fd6 45%, #1f5a7a 75%, #12324a 100%);
+  --chip-glow: 0 0 6px rgba(108, 170, 255, .35);
+  --chip-glow-lit: 0 0 8px rgba(108, 170, 255, .5);
+}
+.oc-model-chip[data-family="luna"] {
+  --chip-planet: radial-gradient(circle at 35% 30%, #f4f4f2 0%, #c9c9c4 50%, #7d7d79 100%);
+  --chip-glow: 0 0 5px rgba(220, 220, 211, .24);
+  --chip-glow-lit: 0 0 8px rgba(220, 220, 211, .42);
+}
+.oc-model-chip[data-family="astra"] {
+  --chip-planet: radial-gradient(circle, #fff 0%, #cfd8ff 35%, rgba(150, 170, 255, 0) 70%);
+  --chip-glow: 0 0 5px rgba(150, 170, 255, .25);
+  --chip-glow-lit: 0 0 8px rgba(150, 170, 255, .45);
+}
+.oc-model-chip:is(:hover, :focus-visible, .open) {
+  --chip-version: #9aa3a8;
+  height: 30px; border-radius: 15px; padding-right: var(--chip-right-lit);
+  border-color: rgba(var(--oc-ink-rgb), .16); background-color: rgba(var(--oc-ink-rgb), .10);
+  color: #f2f5f7; box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+}
+.oc-model-chip:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 1px; }
+.oc-model-body {
+  position: relative; flex: none; width: var(--chip-body); height: var(--chip-planet-size);
+  margin-right: var(--chip-gap); transition: width var(--chip-lift);
+}
+.oc-model-chip:is(:hover, :focus-visible, .open) .oc-model-body { width: calc(var(--chip-body) + 2px); }
+.oc-model-planet {
+  position: absolute; right: 0; top: 0; width: var(--chip-planet-size); height: var(--chip-planet-size); border-radius: 50%;
+  background: var(--chip-planet); box-shadow: var(--chip-glow); transform-origin: right center;
+  transition: transform var(--chip-lift), box-shadow .12s ease;
+}
+.oc-model-chip:is(:hover, :focus-visible, .open) .oc-model-planet {
+  transform: scale(var(--chip-planet-scale)); box-shadow: var(--chip-glow-lit);
+}
+/* Board 3 comet tail: 22 x 6 (radius 3) at 1.4x on a 20 px planet, its head 12 in from the planet's right edge (behind
+   the planet), rgba(255,190,80, 0 -> .85). In planet units: 1.1 long, .3 thick, head at .6 from the right. */
+.oc-model-tail {
+  position: absolute; right: calc(var(--chip-planet-size) * .6); top: calc(var(--chip-planet-size) * .35);
+  width: calc(var(--chip-planet-size) * 1.1); height: calc(var(--chip-planet-size) * .3);
+  border-radius: calc(var(--chip-planet-size) * .15);
+  background: linear-gradient(90deg, rgba(255, 190, 80, 0), rgba(255, 190, 80, .85));
+}
+.oc-model-chip[data-speed="3"] .oc-model-tail { width: calc(var(--chip-planet-size) * 1.65); }
+/* Board 3 bolt after the level dots (#ffc35a, 13 x 19 at 1.4x); it stays in the hover form before the chevron. */
+.oc-model-bolt { flex: none; display: block; overflow: visible; }
+.oc-model-rest .oc-model-bolt { margin-left: 6px; }
+/* W5-17 (board 3): "changed this time", a blue ring left of the label (8 px, 2 px line at 1.4x), from the confirmed
+   switch until the first message with the new model (Q11). It fades in (board .fadeIn 200 ms). */
+.oc-model-changed {
+  flex: none; width: 7px; height: 7px; box-sizing: border-box; margin-right: 6px; border-radius: 50%;
+  border: 1.5px solid var(--oc-accent-soft, #7fb2ff); animation: oc-model-changed-in 200ms ease-out both;
+}
+@keyframes oc-model-changed-in { from { opacity: 0; } }
+.oc-model-family { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.oc-model-version {
+  flex: none; margin-left: var(--chip-gap); color: var(--chip-version); transition: color .12s ease;
+}
+.oc-model-state {
+  display: flex; flex: none; width: 0; overflow: clip; opacity: 0;
+  transition: width var(--chip-lift), opacity .12s ease;
+}
+.oc-model-state > span {
+  flex: none; display: flex; align-items: center; padding-left: var(--chip-gap);
+}
+.oc-model-rest, .oc-model-chip:is(:hover, :focus-visible, .open) .oc-model-detail {
+  width: max-content; opacity: 1; transition-delay: 0s, .12s;
+}
+.oc-model-chip:is(:hover, :focus-visible, .open) .oc-model-rest {
+  width: 0; opacity: 0; transition-delay: 0s;
+}
+.oc-model-dots { display: flex; align-items: center; gap: 3px; }
+.oc-model-dots > span { width: 4px; height: 4px; border-radius: 50%; background: rgba(223, 228, 232, .22); }
+.oc-model-dots > .filled { background: #dfe4e8; }
+.oc-model-detail { color: #9aa3a8; }
+.oc-model-detail > span { gap: var(--chip-gap); }
+.oc-model-chevron { font-size: 10px; }
+
+/* Retain the next-message override and Daybreak cues alongside the new speed and effort marks. */
+.oc-model-chip.pending .oc-model-family { color: var(--oc-link, #7aa9ff); }
+.oc-model-pending {
+  position: absolute; right: -1px; top: -1px; width: 5px; height: 5px; border-radius: 50%; background: var(--oc-accent);
+}
+.oc-model-chip.db { background-image: linear-gradient(90deg, rgba(233, 119, 58, .22), rgba(255, 199, 122, .14)); }
+.oc-model-dawn {
+  flex: none; width: 12px; height: 12px; margin-right: var(--chip-gap); background: #ffbe6e;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 11.8a4.4 4.4 0 0 1 8.8 0z' fill='black'/%3E%3Cpath d='M1.5 13.6h13M8 1.6v2.6M3.1 4.6l1.5 1.5M12.9 4.6l-1.5 1.5M1.4 9.2h1.6M13 9.2h1.6' stroke='black' stroke-width='1.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (prefers-reduced-motion: reduce) {
+  .oc-model-chip, .oc-model-chip * { transition: none; }
+}

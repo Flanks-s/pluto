@@ -1,0 +1,282 @@
+/* Organic Auto columns (L1). Geometry is written per frame by columnMotion (transform, opacity, and a column clip's
+   width); nothing here transitions geometry. Sources: macOS Look.swift, ColumnNode.swift, IslandGeometry.swift;
+   boards orrery.css / playground.css / playground02.css. */
+
+.oc-cols { position: absolute; inset: 0; pointer-events: none; }
+.oc-cols-layer { position: absolute; inset: 0; pointer-events: none; }
+
+/* A column's clip: the column's live x and width, the window's height. Content inside keeps its own width. */
+.oc-col-clip {
+  position: absolute; left: 0; top: 0; height: 100%; width: 0; overflow: hidden;
+  pointer-events: none; contain: layout paint;
+  /* S0201-05: the size container of the full transcript's scroll edges (TranscriptView: they span the clip, 100cqw). */
+  container-type: inline-size;
+}
+.oc-col-hit { position: absolute; left: 0; pointer-events: auto; cursor: default; }
+.oc-col-layer { position: absolute; left: 0; top: 0; pointer-events: auto; transform-origin: 50% 100%; }
+/* Transcript fades: 16 at the top, 28 at the bottom (ColumnNode.shapeFade). */
+.oc-col-full {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 28px), transparent 100%);
+}
+/* Brief layer (S0102-D2, W6-30): full bleed, the column's whole height; its own scroll edges soften the text under the
+   title island and behind the composer (no mask here: a mask would be the edges' backdrop root, ARCHITECTURE rule 6).
+   Only its hit area (the column frame) takes the pointer: the title strip and the Dock row stay the window's. */
+.oc-col-brief { pointer-events: none; }
+/* S0201-12: promoted for opacity and filter the whole motion, a body layer is its scroll edges' backdrop root, and the
+   edges draw weaker until the column rests, then step to their look in one frame (every switch of the 9th's and the
+   10th's real-window recordings). Promoting only while opacity / filter change fixes that, but the edges then read the
+   whole page while every column slides: 0.46 -> 0.43 of the refreshes presented at 5 columns (real window, 12-03
+   09:1x). Kept as it was; the edges baked while moving (DESIGN-ANSWER-S0201-02, item 2) is the way to have both.
+   S0201-13 r2: a moving column's edges are off (bleed.ts) from 120 ms into the motion until 0.6 s after it lands, so
+   they no longer read the page while columns slide. Promoted for its transform only, the layer is not its edges'
+   backdrop root as the motion starts: in a rapid double switch (real window, 3 columns) the column the second click
+   took pushed the text under its island into view in that frame (its edges drawing weaker), 2-3 frames before its
+   feather caught up. (Opacity and filter are still set on the layer while it crossfades, as before.) */
+.oc-col-layer.is-moving { will-change: transform; }
+
+@property --oc-bf-m { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --oc-bf-s { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --oc-bf-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --oc-bf-bot { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --oc-edge-mask { syntax: '*'; inherits: false; }
+.oc-col-clip [data-bleed] {
+  -webkit-mask-image: var(--oc-edge-mask), linear-gradient(to bottom,
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m))) calc(var(--oc-bf-top) + 6px - var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.9570)) calc(var(--oc-bf-top) + 13px - var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.8438)) calc(var(--oc-bf-top) + 20px - var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.6836)) calc(var(--oc-bf-top) + 27px - var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.5000)) calc(var(--oc-bf-top) + 34px - var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.3164)) calc(var(--oc-bf-top) + 41px - var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.1562)) calc(var(--oc-bf-top) + 48px - var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.0430)) calc(var(--oc-bf-top) + 55px - var(--oc-bf-s)),
+      #000 calc(var(--oc-bf-top) + 62px - var(--oc-bf-s)),
+      #000 calc(100% - var(--oc-bf-bot) - 62px + var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.0430)) calc(100% - var(--oc-bf-bot) - 55px + var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.1562)) calc(100% - var(--oc-bf-bot) - 48px + var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.3164)) calc(100% - var(--oc-bf-bot) - 41px + var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.5000)) calc(100% - var(--oc-bf-bot) - 34px + var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.6836)) calc(100% - var(--oc-bf-bot) - 27px + var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.8438)) calc(100% - var(--oc-bf-bot) - 20px + var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.9570)) calc(100% - var(--oc-bf-bot) - 13px + var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m))) calc(100% - var(--oc-bf-bot) - 6px + var(--oc-bf-s))) !important;
+  mask-image: var(--oc-edge-mask), linear-gradient(to bottom,
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m))) calc(var(--oc-bf-top) + 6px - var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.9570)) calc(var(--oc-bf-top) + 13px - var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.8438)) calc(var(--oc-bf-top) + 20px - var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.6836)) calc(var(--oc-bf-top) + 27px - var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.5000)) calc(var(--oc-bf-top) + 34px - var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.3164)) calc(var(--oc-bf-top) + 41px - var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.1562)) calc(var(--oc-bf-top) + 48px - var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.0430)) calc(var(--oc-bf-top) + 55px - var(--oc-bf-s)),
+      #000 calc(var(--oc-bf-top) + 62px - var(--oc-bf-s)),
+      #000 calc(100% - var(--oc-bf-bot) - 62px + var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.0430)) calc(100% - var(--oc-bf-bot) - 55px + var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.1562)) calc(100% - var(--oc-bf-bot) - 48px + var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.3164)) calc(100% - var(--oc-bf-bot) - 41px + var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.5000)) calc(100% - var(--oc-bf-bot) - 34px + var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.6836)) calc(100% - var(--oc-bf-bot) - 27px + var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.8438)) calc(100% - var(--oc-bf-bot) - 20px + var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m) * 0.9570)) calc(100% - var(--oc-bf-bot) - 13px + var(--oc-bf-s)),
+      rgb(0 0 0 / calc(1 - var(--oc-bf-m))) calc(100% - var(--oc-bf-bot) - 6px + var(--oc-bf-s))) !important;
+  -webkit-mask-composite: source-in !important;
+  mask-composite: intersect !important;
+}
+/* S0201-13 r2: the fade-in's cover (bleed.ts coverIn): per band, the window's canvas over the text, cut by a fixed mask
+   of 1 - the feather, its opacity the feather's strength, sliding by its transform. One compositor layer per band,
+   painted once; the fade-in animates only its opacity and transform. */
+.oc-bleed-cover { position: absolute; pointer-events: none; }
+.oc-bleed-cover-band { position: absolute; left: 0; right: 0; will-change: opacity, transform; }
+.oc-bleed-spin { position: absolute; left: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; pointer-events: none;
+  opacity: 0; will-change: opacity, transform; z-index: 1; }
+.oc-bleed-spin-dial { display: block; animation: oc-bleed-spin 1s steps(8) infinite; will-change: transform; }
+@keyframes oc-bleed-spin { to { transform: rotate(360deg); } }
+/* The brief's island opening while the bleed is off: the feather moves down with it on the island's own curve. */
+.oc-col-clip .oc-brief-sheet[data-bleed] { transition: --oc-bf-top .46s cubic-bezier(.32, .72, 0, 1); }
+
+
+/* R01: a column's lines flying between its forms (flights.ts). Each flight is a carrier hung from the edge its look
+   keeps (a goal its top right, a narration its top left; FlightNode), holding the transcript look and the brief look.
+   Clones keep their own classes; the hosts that give them their variables and colours take no room and clip nothing. */
+/* S0102-05: nothing flies over the header: the layer starts where the brief's clip does (HEADER.brief.contentTop 144
+   - CONTENT.above 18 = 126) with the clips' own 16 px fade, so a piece near the top never shows round a capsule. */
+.oc-flights {
+  overflow: visible;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 126px, #000 142px);
+  mask-image: linear-gradient(to bottom, transparent 126px, #000 142px);
+}
+.oc-fly { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform, opacity; }
+.oc-fly.trailing { transform-origin: 100% 0; }
+.oc-fly.leading { transform-origin: 0 0; }
+.oc-fly.center { transform-origin: 50% 50%; }
+.oc-fly-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
+.oc-fly-smear { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; will-change: transform; }
+.oc-fly-look { position: absolute; top: 0; will-change: transform, opacity; }
+.oc-fly.trailing .oc-fly-look { right: 0; transform-origin: 100% 0; }
+.oc-fly:not(.trailing) .oc-fly-look { left: 0; transform-origin: 0 0; }
+.oc-fly-host {
+  position: static !important; overflow: visible !important; opacity: 1 !important; transform: none !important;
+  -webkit-mask-image: none !important; mask-image: none !important; filter: none !important;
+  animation: none !important; transition: none !important; margin: 0 !important; padding: 0 !important;
+  height: auto !important; max-width: none !important; background: none !important;
+}
+.oc-block-flights { position: absolute; overflow: hidden; }
+.oc-block-flights .oc-card { animation: none; }
+.oc-block-in-flight { visibility: hidden; }
+/* S0201-12: a user bubble flies whole, its plate under its words (flights.ts plateOf); the plate stretches along the
+   step as the words smear. The bubble where it rests is hidden meanwhile, plate and words. */
+.oc-fly-plates { position: absolute; left: 0; top: 0; width: 100%; height: 100%; will-change: transform, opacity; }
+.oc-fly-plate { position: absolute; box-sizing: border-box; transform-origin: 50% 50%; will-change: transform; }
+.oc-bubble-in-flight { visibility: hidden; }
+/* The words in flight are hidden where they rest, at both ends (their plates and layout stay). */
+::highlight(oc-fly) { color: transparent; text-decoration-color: transparent; }
+
+/* Separator: label x 0.1, one pixel, over the window's height, fading over the top 12 % and the bottom 20 %
+   (Look.separator, ColumnNode separator.locations [0, .12, .8, 1]). */
+.oc-col-sep {
+  position: absolute; left: 0; top: 0; width: 1px; height: 100%;
+  background: linear-gradient(to bottom, rgba(var(--oc-ink-rgb), 0) 0%, rgba(var(--oc-ink-rgb), .1) 12%, rgba(var(--oc-ink-rgb), .1) 80%, rgba(var(--oc-ink-rgb), 0) 100%);
+  pointer-events: none;
+}
+
+/* Header island: the planet and its title capsule (IslandGeometry compact; boards .oy-isl / .p2-isl).
+   R05 / WM01: the planet is in front of its capsule and of L4's island, its lower edge over them by 4 pt (the geometry's
+   planetTop + size - capsuleTop; macOS HeaderIsland.swift:201-205: the planet is a separate glass above the capsule).
+   z 29: above L4's islands (28, their side of R05), under the orb detail stage (30) and the sidechat pane (31). */
+.oc-head-planet {
+  z-index: 29;
+  position: absolute; left: 0; top: 0; width: 56px; height: 56px; padding: 0; border: 0; margin: 0;
+  background: none; border-radius: 50%; transform-origin: 50% 0; pointer-events: auto; cursor: default;
+  outline: none;
+}
+.oc-head-planet:focus-visible { box-shadow: 0 0 0 2px var(--oc-accent); }
+.oc-head-planet .oc-sats { transition: opacity 200ms ease; }
+.oc-head-planet[data-orb-away] .oc-sats,
+.oc-stage:has(> .oc-flight-catch) .oc-head-planet .oc-sats { opacity: 0; transition: none; }
+@starting-style {
+  .oc-head-planet .oc-sats { opacity: 0; }
+}
+
+.oc-head-cap, .oc-od .po-real {
+  --oc-head-rim: var(--oc-island-edge);
+  --oc-head-depth: var(--oc-island-depth);
+}
+.oc-head-cap {
+  position: absolute; left: 0; top: 0; box-sizing: border-box; height: 32px; border-radius: 16px;
+  display: flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; margin: 0; white-space: nowrap; overflow: hidden;
+  font: inherit; font-weight: 600; color: rgba(var(--oc-ink-rgb), .92); pointer-events: auto; cursor: default;
+  /* Glass (orrery.css .oy-glass): tint, hairline, top light, shadow; blur over the transcript scrolling under it. */
+  background: var(--oc-glass-island);
+  box-shadow: var(--oc-head-rim);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+}
+.oc-head-capbox { position: absolute; left: 0; top: 0; pointer-events: none; }
+.oc-head-capbox.oc-isl-anim {
+  transition: transform .46s cubic-bezier(.32, .72, 0, 1), width .46s cubic-bezier(.32, .72, 0, 1),
+    height .46s cubic-bezier(.32, .72, 0, 1);
+}
+/* S0401 B5 (titleIsland.tsx GLIDE): the box's translate follows its width in the same frame (a translate in % of it),
+   so its transform has no transition of its own: run apart on the compositor it ran ahead of the width, and the
+   capsule's centre swung ~8 px off its line and back. `will-change` for that moment only: what the box holds is moved
+   as the compositor's transition moved it, not re-rastered at each frame's subpixel offset (the open goal: 1 raster
+   with the transition, 26 with the translate written in every frame and no hint). */
+.oc-head-capbox.oc-isl-anim.oc-isl-glide {
+  transition: width .46s cubic-bezier(.32, .72, 0, 1), height .46s cubic-bezier(.32, .72, 0, 1);
+  will-change: transform;
+}
+.oc-head-capshadow {
+  position: absolute; left: 0; top: 0; height: 32px; border-radius: 16px; pointer-events: none;
+  box-shadow: var(--oc-island-depth);
+}
+.oc-head-cap.oc-isl-anim + .oc-head-capshadow {
+  transition: width .46s cubic-bezier(.32, .72, 0, 1), height .46s cubic-bezier(.32, .72, 0, 1),
+    border-radius .46s cubic-bezier(.32, .72, 0, 1);
+}
+.oc-head-cap[data-li-away] + .oc-head-capshadow { opacity: 0 !important; }
+/* Orb detail carries a copy of the compact capsule's ink. Carry the rim with it through the fused-to-compact
+   hand-off: the SVG filter flattens the glass underneath until the separate backdrop layer takes over. */
+.oc-od .od-restcap > .oc-head-cap::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: var(--oc-head-rim);
+}
+.oc-od:not(.ic-archived):has(.od-restcap-in) .po-real { box-shadow: var(--oc-head-depth); }
+
+.oc-head-cap:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 1px; }
+.oc-head-lead { flex: none; width: 14px; height: 14px; display: flex; align-items: center; justify-content: center; }
+.oc-head-dots { display: flex; gap: 2px; }
+.oc-head-dots i { display: block; width: 3px; height: 3px; border-radius: 50%; background: rgba(var(--oc-ink-rgb), .75); }
+.oc-head-mark {
+  width: 14px; height: 14px; border-radius: 7px; display: flex; align-items: center; justify-content: center;
+  font-size: 9px; line-height: 1; font-weight: 800; color: #111; background: #ffd60a;
+}
+.oc-head-mark.red { color: #fff; background: #ff453a; }
+.oc-head-ok { width: 14px; height: 14px; color: #4ae672; }
+.oc-head-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+/* S3002-02 (board 1): the live activity's count after the title (and its ring, beside a mark that keeps the lead). */
+.oc-head-activity { flex: none; display: flex; align-items: center; gap: 6px; margin-left: 2px; pointer-events: none; }
+/* Both glyphs share a slot so the switch fades the mark in place without shifting the title. */
+.oc-head-chev {
+  flex: none; box-sizing: border-box; height: 100%; margin: 0 -4px 0 0; display: grid; place-items: center;
+  font: inherit; font-weight: 500; color: rgba(var(--oc-ink-rgb), .55); pointer-events: none;
+}
+.oc-head-chev::before, .oc-head-chev::after { grid-area: 1 / 1; transition: opacity 90ms ease-out; }
+.oc-head-chev::before { content: '›'; opacity: 1; }
+.oc-head-chev::after { content: '↓'; opacity: 0; }
+.oc-head-cap.is-current .oc-head-chev::before { opacity: 0; }
+.oc-head-cap.is-current .oc-head-chev::after { opacity: 1; }
+.oc-head-cap:hover .oc-head-chev, .oc-head-cap:focus-visible .oc-head-chev { color: rgba(var(--oc-ink-rgb), .92); }
+/* S0102-D2 (W6-08): the brief's title island (titleIsland.tsx; board Main.dc.html .gi, GOAL.merged). Line one is the
+   capsule's own row in a 32 px band at the top (padding-bottom written with the size); line two the goal's one-liner
+   (500 12, ink .62, a target before it) at the board's top 29 for a 12 px line; open, the whole goal under a GOAL label
+   (600 10.5, tracking .06em, ink .45; text 500 13/19, ink .88). --isl: 1 in the brief form, 0 full. */
+.oc-head-cap[data-title-island] { align-items: center; }
+.oc-head-goal {
+  position: absolute; left: 12px; right: 12px; top: 27px; height: 16px; display: flex; align-items: center; justify-content: center;
+  gap: 6px; font: 500 12px/16px var(--oc-font); color: rgba(var(--oc-ink-rgb), .62); pointer-events: none;
+  opacity: var(--isl, 0); transition: opacity .3s ease, filter .3s ease;
+}
+.oc-head-goal-slot { min-width: 0; display: grid; }
+.oc-head-goal-text { grid-area: 1 / 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-head-target { flex: none; color: rgba(var(--oc-ink-rgb), .55); }
+.oc-head-goalfull {
+  position: absolute; left: 16px; top: 12px; width: var(--isl-open-w, 376px); display: flex; flex-direction: column;
+  text-align: left; white-space: normal; pointer-events: none; opacity: 0; filter: blur(6px);
+  transition: opacity .34s ease, filter .34s ease;
+}
+.oc-head-goal-eye {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font: 600 10.5px/14px var(--oc-font);
+  letter-spacing: .06em; color: rgba(var(--oc-ink-rgb), .45);
+}
+.oc-head-goal-full {
+  font: 500 13px/19px var(--oc-font); color: rgba(var(--oc-ink-rgb), .88);
+  display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden;
+}
+.oc-head-cap.is-open > :not(.oc-head-goal, .oc-head-goalfull) { opacity: 0 !important; filter: blur(6px); }
+.oc-head-cap.is-open > .oc-head-goal { opacity: 0; filter: blur(6px); }
+.oc-head-cap.is-open > .oc-head-goalfull { opacity: 1; filter: none; transition-delay: .08s; }
+/* Line one fades for the open / close only (the title's opacity is written every frame of a column motion).
+   S0401 B5: for that moment titleIsland.tsx (FREEZE) may hold .oc-head-title (flex none, a fixed width, auto margins)
+   and .oc-head-goal (a fixed width on the capsule's centre line) at one box size, inline: their text lands where it
+   did, and their layers are moved instead of re-rastered while the glass grows. */
+.oc-head-cap.oc-isl-anim > :not(.oc-head-goal, .oc-head-goalfull) { transition: opacity .3s ease, filter .3s ease; }
+/* Opening and closing on the board's curve; on only for that moment (titleIsland.tsx), so column motions never lag. */
+.oc-head-cap.oc-isl-anim {
+  transition: width .46s cubic-bezier(.32, .72, 0, 1), height .46s cubic-bezier(.32, .72, 0, 1),
+    border-radius .46s cubic-bezier(.32, .72, 0, 1), padding-bottom .46s cubic-bezier(.32, .72, 0, 1),
+    transform .46s cubic-bezier(.32, .72, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-head-cap.oc-isl-anim, .oc-head-goal, .oc-head-goalfull { transition: none; }
+  .oc-head-capbox.oc-isl-anim, .oc-head-capbox.oc-isl-anim.oc-isl-glide,
+  .oc-head-cap.oc-isl-anim + .oc-head-capshadow { transition: none; }
+  .oc-head-planet .oc-sats { transition: none; }
+  .oc-head-chev::before, .oc-head-chev::after { transition: none; }
+}
+
+/* C-L4-8 warm-up (Prewarm.tsx): laid out (so its text is shaped) but never seen or hit: off-screen, invisible, its
+   layout and paint contained. */
+.oc-col-prewarm {
+  position: fixed; left: -30000px; top: 0; visibility: hidden; pointer-events: none; contain: layout paint style;
+}
+

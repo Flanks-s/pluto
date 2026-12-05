@@ -1,0 +1,59 @@
+/* Carrying a row out of the floating drawer (S3001-06). Numbers from the canvas LN34Ui5LmrQjc2o2J87VsR, artboard
+   EditDrag (board `.t` transitions: opacity 260 ms ease, filter 320 ms ease, moves 480 ms cubic-bezier(.2,.95,.25,1.03)).
+   Lives in #oc-overlays. Drawer r2's editing mode (S0101-03) replaced the pinned look: editing/editing.css. */
+
+.oc-overlays > .oc-edit-layer { position: fixed; inset: 0; pointer-events: none; z-index: 39; }
+.oc-overlays > .oc-edit-tags { position: fixed; inset: 0; pointer-events: none; z-index: 46; }
+.oc-edit-layer > *, .oc-edit-tags > * { pointer-events: none; }
+
+/* Drop zones (board areaLine .7 / areaFill .05; the hole 1.5 px dashed .8 on .08; the tray dashed .8 on .08). */
+/* The opening column's outline is written per frame from its column (EditLayer OpeningColumn); its wrapper fades. */
+.oc-edit-holewrap { position: absolute; inset: 0; opacity: 0; transition: opacity 120ms ease; }
+.oc-edit-holewrap[data-on] { opacity: 1; transition: opacity 160ms ease; }
+.oc-edit-holewrap > .oc-edit-hole { transition: none; will-change: transform; }
+.oc-edit-area, .oc-edit-hole, .oc-edit-tray {
+  position: absolute; left: 0; top: 0; box-sizing: border-box;
+  --oc-edit-move: 480ms cubic-bezier(.2, .95, .25, 1.03);
+  transition: opacity 200ms ease, transform var(--oc-edit-move), width var(--oc-edit-move), height var(--oc-edit-move);
+}
+.oc-edit-area { border-radius: 26px; border: 1.5px dashed rgba(var(--oc-accent-soft-rgb, 127, 176, 255), 0.7);
+  background: rgba(var(--oc-accent-soft-rgb, 127, 176, 255), 0.05); }
+.oc-edit-hole { border-radius: 22px; border: 1.5px dashed rgba(var(--oc-accent-soft-rgb, 127, 176, 255), 0.8);
+  background: rgba(var(--oc-accent-soft-rgb, 127, 176, 255), 0.08); }
+.oc-edit-tray { border-radius: 26px; border: 1px dashed rgba(var(--oc-ink-rgb), 0.8);
+  background: rgba(var(--oc-ink-rgb), 0.08); }
+.oc-edit-tray-word {
+  position: absolute; left: 0; right: 0; top: -22px; text-align: center; white-space: nowrap;
+  font: 600 11.5px var(--oc-font); color: rgba(243, 230, 196, 0.95);
+}
+
+/* The outcome tag beside the carried planet (board gTag: 5 / 11 padding, 12 px semibold, pill). Its place is written
+   per frame by the drag controller (28 right, 10 up of the pointer). */
+.oc-edit-tag {
+  position: absolute; left: 0; top: 0; z-index: 2; white-space: nowrap; padding: 5px 11px; border-radius: 999px;
+  font: 600 12px var(--oc-font); opacity: 0; will-change: transform;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: opacity 80ms ease, background-color 240ms ease, color 240ms ease;
+}
+.oc-edit-tag[data-on] { opacity: 1; transition: opacity 120ms ease, background-color 240ms ease, color 240ms ease; }
+.oc-edit-tag[data-tone="blue"] { background: rgba(var(--oc-accent-soft-rgb, 127, 176, 255), 0.95); color: #0a1020; }
+.oc-edit-tag[data-tone="green"] { background: rgba(140, 220, 170, 0.95); color: #08160d; }
+.oc-edit-tag[data-tone="amber"] { background: rgba(243, 230, 196, 0.95); color: #1d1708; }
+.oc-edit-tag[data-tone="red"] { background: rgba(255, 150, 130, 0.95); color: #1d0a06; }
+.oc-edit-tag[data-tone="grey"] { background: rgba(36, 42, 46, 0.95); color: rgba(var(--oc-ink-rgb), 0.8); }
+
+/* While carried, transcript text softly blurs (board textBlur 5, textOp .5); headers, bars and the Dock stay sharp. */
+.oc-cols-layer[data-l="bodies"] { transition: filter 320ms ease, opacity 260ms ease; }
+:root[data-oc-edit-carry] .oc-cols-layer[data-l="bodies"] { filter: blur(5px); opacity: 0.5; }
+
+.oc-dock-orb::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 1;
+  box-shadow: 0 0 0 2px rgba(var(--oc-accent-soft-rgb, 127, 176, 255), 0.95); opacity: 0; transition: opacity 240ms ease;
+}
+.oc-dock-orb[data-auto-wait]::after { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-edit-area, .oc-edit-hole, .oc-edit-tray, .oc-edit-tag, .oc-cols-layer[data-l="bodies"] {
+    transition-duration: 1ms !important;
+  }
+}

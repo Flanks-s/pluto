@@ -1,0 +1,41 @@
+{
+  "name": "organic-codex-webui",
+  "private": true,
+  "version": "0.8.0",
+  "description": "Organic Codex - Web UI line (Windows first). Mock data only for now.",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b --noEmit",
+    "app": "electron .",
+    "app:dev": "electron . --dev",
+    "pack:python": "node tools/pack/fetch-python.mjs",
+    "pack:toolsets": "node tools/pack/fetch-toolsets.mjs",
+    "pack:mac": "node tools/pack/pack.mjs mac",
+    "pack:win": "node tools/pack/pack.mjs win",
+    "pack:mac:dist": "node tools/pack/pack.mjs mac --edition=dist",
+    "pack:win:dist": "node tools/pack/pack.mjs win --edition=dist"
+  },
+  "dependencies": {
+    "@tanstack/react-virtual": "^3.14.28",
+    "marked": "^18.3.0",
+    "motion": "^14.14.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.5.0",
+    "electron-builder": "26.18.0",
+    "playwright-core": "^1.65.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

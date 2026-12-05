@@ -1,0 +1,271 @@
+/* Let the rail stand in the left gutter while the column retains its vertical fades. S0401 B1: the entry is a child of
+   TranscriptView's root, a child of the layer: child steps, so the layer is not re-checked for every inserted node. */
+.oc-col-full:has(> .oc-tr > .oc-li-entry) { mask-clip: no-clip; }
+
+.oc-li-entry {
+  position: absolute;
+  width: 36px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.oc-li-entry span, .oc-li-entry canvas { position: absolute; left: 0; pointer-events: none; }
+.oc-li-entry canvas { top: 0; }
+/* S0201-02 (OC Design 12-02, answer 4): the rail fades in where it stands once its column has settled (180 ms, the
+   scroll edges' own), and out at the start of a switch away from full (120 ms). Backwards fill only: the open index's
+   inline opacity rules once the fade is over. */
+.oc-li-entry { animation: oc-li-in .18s ease-out backwards; }
+.oc-li-entry.is-leaving { animation: oc-li-out .12s ease-in forwards; pointer-events: none; }
+@keyframes oc-li-in { from { opacity: 0; } }
+@keyframes oc-li-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .oc-li-entry, .oc-li-entry.is-leaving { animation: none; } }
+.oc-li-entry:focus-visible { outline: 1px solid var(--oc-fg-2); outline-offset: -2px; border-radius: 7px; }
+
+.oc-overlays > .oc-li {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--oc-font);
+  color: rgb(var(--oc-ink-rgb));
+  outline: none;
+}
+/* W5-19: the index covers the whole window, the bottom row included (board 2: the column behind at .28, blurred). */
+.oc-li-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(var(--oc-scrim-rgb, 8, 8, 10), .86), rgba(var(--oc-scrim-rgb, 8, 8, 10), .8) 46%,
+    rgba(var(--oc-scrim-rgb, 8, 8, 10), .74));
+  backdrop-filter: blur(22px) saturate(1.2);
+}
+.oc-li[data-phase="glance"] .oc-li-scrim { bottom: calc(100% - var(--li-bottom)); mask-image: linear-gradient(#000 calc(100% - 20px), transparent); }
+.oc-li[data-phase="open"] .oc-li-scrim { pointer-events: auto; }
+.oc-li-ribbon { position: absolute; left: 0; }
+/* S0102-D3: the glance (A), board `.pv` / `.pvb` (0.4): the stage's name beside the rail, slanted with the pointer's speed. */
+.oc-li-preview {
+  position: absolute; top: 0; max-width: min(640px, calc(100% - 130px)); transform-origin: 0 50%; white-space: nowrap;
+}
+.oc-li-pv-k { font: 600 12px/16px var(--oc-font); color: rgba(var(--oc-ink-rgb), .5); }
+.oc-li-pv-h { position: relative; margin-top: 4px; min-height: 36px; }
+.oc-li-pv-h .oc-li-sw-raw, .oc-li-pv-h .oc-li-sw-smart { position: absolute; left: 0; top: 0; }
+.oc-li-pv-raw {
+  display: block; max-width: 620px; overflow: hidden; text-overflow: ellipsis;
+  font: 700 24px/36px var(--oc-font); letter-spacing: -.3px; color: rgba(var(--oc-ink-rgb), .84); text-shadow: 0 2px 18px rgba(0, 0, 0, .45);
+}
+.oc-li-pv-smart { display: block; font: 800 30px/36px var(--oc-font); letter-spacing: -.6px; color: rgb(var(--oc-ink-rgb)); text-shadow: 0 2px 18px rgba(0, 0, 0, .45); }
+.oc-li-preview[data-many="false"] .oc-li-pv-raw { font-size: 22px; line-height: 28px; max-width: 460px; }
+
+.oc-li button { margin: 0; padding: 0; color: inherit; background: none; border: 0; font: inherit; cursor: pointer; text-align: inherit; }
+.oc-li button:focus-visible { outline: 1px solid var(--li-accent); outline-offset: 3px; border-radius: 3px; }
+.oc-li-status {
+  position: absolute; left: 96px; top: calc(var(--li-bottom) - 32px); max-width: calc(100% - 112px); padding: 5px 8px; border-radius: 8px;
+  color: rgba(var(--oc-ink-rgb), 0.6); background: var(--oc-glass-li-solid, #141517); font: 500 12px/16px var(--oc-font); pointer-events: auto;
+}
+.oc-li-status button { pointer-events: auto; color: rgb(var(--oc-ink-rgb)); }
+.oc-li-entry, .oc-li[data-phase="open"] { -webkit-app-region: no-drag; }
+.oc-li[data-phase="open"] .oc-li-ribbon { pointer-events: auto; cursor: pointer; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .oc-li-scrim { backdrop-filter: none; background: var(--oc-glass-li-solid, #141517); }
+}
+
+/* ---- the open index, board LongIndex 0.4+ (0.4's longindex02/03/04.css; x from layout.ts columns()) ---- */
+.oc-li-open { position: absolute; inset: 0; pointer-events: none; }
+
+/* Left: the stage names beside the rail (board .lab: 600 12/16, white; the current one grows), indicator right of it. */
+.oc-li-stages { position: absolute; inset: 0; pointer-events: none; }
+.oc-li-lab { position: absolute; top: 0; height: 16px; white-space: nowrap; }
+.oc-li .oc-li-name { display: block; height: 16px; transform-origin: 0 50%; pointer-events: auto; color: rgb(var(--oc-ink-rgb)); }
+.oc-li-lt { position: relative; height: 16px; }
+.oc-li-lt .oc-li-sw-raw, .oc-li-lt .oc-li-sw-smart { position: absolute; left: 0; top: 0; white-space: nowrap; }
+.oc-li-lt-raw { display: block; overflow: hidden; text-overflow: ellipsis; font: 500 12px/16px var(--oc-font); color: rgba(var(--oc-ink-rgb), .8); }
+.oc-li-lt-smart { display: block; overflow: hidden; text-overflow: ellipsis; font: 600 12px/16px var(--oc-font); color: rgb(var(--oc-ink-rgb)); }
+.oc-li-indw { position: absolute; left: 0; top: 0; }
+/* Board .ind / .mk / .itx: ring 7 (1.5 px, .4), spinner, green dot; the words 500 11/14 at .46 (ready: green .62). */
+.oc-li-ind { display: flex; align-items: center; gap: 6px; height: 16px; }
+.oc-li-mk { position: relative; flex: none; width: 9px; height: 9px; }
+.oc-li-mk > * { position: absolute; left: 0; top: 0; }
+.oc-li-ring { left: 1px; top: 1px; width: 7px; height: 7px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .4); }
+.oc-li-mk[data-state="failed"] .oc-li-ring { border-color: rgba(255, 122, 112, .7); }
+.oc-li-gdot { left: 1px; top: 1px; width: 7px; height: 7px; border-radius: 50%; background: #30d158; }
+.oc-li-spin { width: 9px; height: 9px; }
+.oc-li-spin[data-on] { animation: oc-li-spin .857s linear infinite; }
+@keyframes oc-li-spin { to { transform: rotate(360deg); } }
+.oc-li-ring, .oc-li-gdot, .oc-li-spin { opacity: 0; transition: opacity .14s linear; }
+.oc-li-ring[data-on], .oc-li-gdot[data-on], .oc-li-spin[data-on] { opacity: 1; }
+.oc-li-itx { position: relative; height: 14px; width: 0; opacity: var(--li-words, 1); transition: opacity .14s linear; }
+.oc-li-itx > span {
+  position: absolute; left: 0; top: 0; white-space: nowrap; font: 500 11px/14px var(--oc-font); color: rgba(255, 255, 255, .46);
+  opacity: 0; filter: blur(3px); transition: opacity .14s ease, filter .14s ease;
+}
+.oc-li-itx > span[data-on] { opacity: 1; filter: none; transition-duration: .2s; }
+.oc-li-itx > .t2 { color: rgba(135, 230, 160, .62); }
+html[data-li-fly] .oc-li-stages [data-li-dot] { opacity: 0; }
+
+/* Centre: the hairline (ink .14), the marker (4 wide, the planet's colour with its glow), the rows (board .row). */
+.oc-li-dv { position: absolute; width: 1px; background: rgba(255, 255, 255, .14); }
+.oc-li-pages {
+  position: absolute; inset: 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--li-top) - 44px), #000 calc(var(--li-top) - 12px),
+    #000 calc(var(--li-bottom) + 6px), transparent calc(var(--li-bottom) + 34px));
+  mask-image: linear-gradient(to bottom, transparent calc(var(--li-top) - 44px), #000 calc(var(--li-top) - 12px),
+    #000 calc(var(--li-bottom) + 6px), transparent calc(var(--li-bottom) + 34px));
+}
+.oc-li-page { position: absolute; inset: 0; }
+.oc-li-mark {
+  position: absolute; top: 0; width: 4px; border-radius: 2px; background: var(--li-accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--li-accent) 50%, transparent);
+}
+.oc-li-list { position: absolute; left: 0; top: 0; width: 100%; display: flex; flex-direction: column; gap: 34px; }
+.oc-li-xrow {
+  display: grid; grid-template-columns: 200px var(--li-ans-w); column-gap: 42px; align-items: start;
+  margin-left: var(--li-cap-x); width: max-content;
+}
+.oc-li .oc-li-you {
+  margin-top: 5px; text-align: right; font: 500 14px/20px var(--oc-font); color: rgb(var(--oc-ink-rgb)); pointer-events: auto;
+  overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.oc-li-you[data-steer]::before { content: '↳ '; color: var(--li-accent); }
+.oc-li-you[data-attachment] { font-style: italic; }
+.oc-li-ans { min-width: 0; }
+.oc-li .oc-li-ans-t {
+  display: block; text-align: left; font: 700 22px/29px var(--oc-font); letter-spacing: -.3px; color: rgb(var(--oc-ink-rgb));
+  overflow-wrap: anywhere; pointer-events: auto;
+}
+.oc-li-ans-n { margin-top: 5px; font: 500 12px/16px var(--oc-font); color: rgba(var(--oc-ink-rgb), .4); }
+.oc-li-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.oc-li .oc-li-chip {
+  height: 26px; max-width: 236px; display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; padding: 0 10px 0 7px;
+  border-radius: 13px; font: 500 12px/16px var(--oc-font); color: rgba(255, 255, 255, .92); white-space: nowrap; overflow: hidden;
+  background: rgba(255, 255, 255, .09); pointer-events: auto;
+}
+.oc-li-chip-i { flex: none; width: 14px; height: 14px; display: flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, .7); }
+.oc-li-chip-n { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.oc-li-diff { flex: none; color: rgba(255, 255, 255, .45); }
+.oc-li-diff b { font-weight: 500; color: #4ae672; }
+.oc-li-diff s { text-decoration: none; color: #ff7a70; }
+
+/* Right: the stage (board .st). */
+.oc-li-st { position: absolute; pointer-events: auto; overflow: hidden; }
+.oc-li-st-k { font: 600 12px/16px var(--oc-font); color: rgba(255, 255, 255, .42); }
+.oc-li-hbox { position: relative; margin-top: 8px; }
+.oc-li-pbox { position: relative; margin-top: 18px; }
+.oc-li-hbox > *, .oc-li-pbox > *, .oc-li-oh > * { position: absolute; left: 0; top: 0; width: 100%; }
+.oc-li-h-smart { font: 800 30px/35px var(--oc-font); letter-spacing: -.6px; color: #fff; overflow-wrap: anywhere; }
+.oc-li-h-raw {
+  font: 600 19px/27px var(--oc-font); color: rgba(255, 255, 255, .66); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.oc-li-st-w { margin-top: 10px; font: 500 13px/18px var(--oc-font); color: rgba(255, 255, 255, .55); }
+.oc-li-p-smart { font: 500 15px/23px var(--oc-font); color: rgba(255, 255, 255, .8); overflow-wrap: anywhere; }
+.oc-li-p-raw {
+  font: 500 15px/23px var(--oc-font); color: rgba(255, 255, 255, .44); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.oc-li-oh { position: relative; margin-top: 22px; height: 16px !important; }
+.oc-li-oh > * { white-space: nowrap; font: 600 12px/16px var(--oc-font); color: rgba(255, 255, 255, .42); }
+.oc-li-mow { position: relative; margin-top: 10px; }
+.oc-li-mow > .oc-li-oc { margin-bottom: 6px; }
+.oc-li-fls { position: relative; display: flex; flex-direction: column; gap: 6px; }
+/* Board .oc: a C 0.2 small cover in the conversation's planet tint (user 12-01: kinds by glyph, never by colour). */
+.oc-li .oc-li-oc {
+  display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 10px;
+  background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .09); text-align: left;
+}
+.oc-li-th {
+  flex: none; width: 35px; height: 20px; border-radius: 5px; display: flex; align-items: center; justify-content: center;
+  color: rgba(255, 255, 255, .92); background: var(--li-tint); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .18);
+}
+.oc-li-oc .oc-li-nm { flex: 1; min-width: 0; font: 500 12px/16px var(--oc-mono, ui-monospace, Menlo, monospace); color: rgba(255, 255, 255, .88);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oc-li-oc .oc-li-diff { font: 500 11.5px/16px var(--oc-font); color: rgba(255, 255, 255, .42); }
+.oc-li-mo { align-items: flex-start; }
+.oc-li-mo .oc-li-th { margin-top: 1px; }
+.oc-li-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.oc-li-mo .oc-li-nm { font: 600 12.5px/17px var(--oc-font); color: rgba(255, 255, 255, .94); white-space: normal; }
+.oc-li-sb { font: 400 11.5px/16px var(--oc-font); color: rgba(255, 255, 255, .5); }
+.oc-li-more { padding: 2px 10px; font: 500 11.5px/16px var(--oc-font); color: rgba(255, 255, 255, .42); }
+
+/* B: the mini card (board .mc): 300 wide, glass, the turn's words, three lines of the answer, Space to expand. */
+.oc-li-cardw { position: absolute; inset: 0; pointer-events: none; }
+.oc-li-mcw { position: absolute; top: 0; width: 300px; }
+.oc-li-mc {
+  padding: 11px 13px 10px; border-radius: 12px; background: rgba(34, 38, 44, .8);
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .16), inset 0 1px 1px rgba(255, 255, 255, .07), 0 12px 30px rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
+}
+.oc-li-mt { font: 600 13px/18px var(--oc-font); color: rgba(var(--oc-ink-rgb), .95); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oc-li-steer { color: var(--li-accent); }
+.oc-li-mb {
+  margin-top: 4px; font: 400 12px/17px var(--oc-font); color: rgba(var(--oc-ink-rgb), .58); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.oc-li-mf { margin-top: 8px; display: flex; align-items: center; gap: 6px; font: 500 11px/14px var(--oc-font); color: rgba(var(--oc-ink-rgb), .36); }
+.oc-li-sp { flex: 1; }
+.oc-li-kbd { padding: 1px 5px; border-radius: 4px; box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .32); font: 600 10px/13px var(--oc-font); color: rgba(var(--oc-ink-rgb), .72); }
+
+/* W6-38 / W6-39: the bottom row as 1 px line art in the bars' own glass shapes (board .la); the composer reads
+   "Hover to return", with the ladder's fill (ink .03 -> .16). The real row fades out first, the line art after it
+   (board: composer out over the first 45 % of the 0.2 s open, line art in from 35 %), so the two never stand together. */
+.oc-li-lineart { position: absolute; inset: 0; pointer-events: none; animation: oc-li-la-in .13s linear .07s both; }
+@keyframes oc-li-la-in { from { opacity: 0; filter: blur(4px); } }
+.oc-li-lineart > div { position: absolute; box-sizing: border-box; }
+.oc-li-la-orb { border: 1px solid rgba(var(--oc-ink-rgb), .3); }
+.oc-li-la-bar { border: 1px solid rgba(var(--oc-ink-rgb), .26); }
+.oc-li-lineart > .oc-li-la-own { pointer-events: auto; cursor: pointer; }
+.oc-li-la-fill, .oc-li-la-ol { position: absolute; inset: 0; box-sizing: border-box; }
+.oc-li-la-fill { background: linear-gradient(90deg, rgba(var(--oc-ink-rgb), .03) 0%, rgba(var(--oc-ink-rgb), .16) 100%); }
+.oc-li-la-ol { border: 1px solid rgba(var(--oc-ink-rgb), .26); }
+/* Board .lx: 14 px at .3 (.6 on hover), 18 from the left, centred in the glass (a taller draft or Normie's box too). */
+.oc-li-la-tx { position: absolute; left: 18px; top: 0; bottom: 0; display: flex; align-items: center; white-space: nowrap;
+  font: 400 14px/1 var(--oc-font); color: rgba(var(--oc-ink-rgb), .3); }
+/* The real bottom row goes out under the index and comes back when it closes. */
+html[data-li-open="organic"] .oc-stage-organic .oc-bars,
+html[data-li-open="organic"] .oc-stage-organic .oc-dock-orb,
+html[data-li-open="organic"] .oc-stage-organic .oc-dock-badge,
+html[data-li-open="organic"] .oc-overlays .oc-ll-body,
+html[data-li-open="normie"] .oc-stage-normie [data-normie-composer] { opacity: 0 !important; transition: opacity .09s ease-out; }
+.oc-stage-organic .oc-bars, .oc-stage-organic .oc-dock-orb, .oc-overlays .oc-ll-body, .oc-stage-normie [data-normie-composer] {
+  transition: opacity .16s ease-out;
+}
+
+/* ---- W5-21 the live activity at the index header's top right, and the dots on their way (IndexCapsule.tsx) ---- */
+.oc-li-caplayer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.oc-li-cap-measure { position: absolute; visibility: hidden; white-space: nowrap; font: 600 12.5px/1 var(--oc-font); }
+.oc-li-cap-x, .oc-li-cap-y, .oc-li-fly-x, .oc-li-fly-y { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+/* Glass: the column capsule's (columns.css .oc-head-cap; board 2 .la-glass); layout board 2 .la-cmp. */
+.oc-li-cap {
+  position: absolute; left: 0; top: 0; transform: translateX(-50%); overflow: hidden; box-sizing: border-box;
+  display: flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 16px; white-space: nowrap;
+  font: 600 12.5px/1 var(--oc-font); color: rgba(var(--oc-ink-rgb), .92);
+  background: var(--oc-glass-island);
+  box-shadow: var(--oc-island-edge), var(--oc-island-depth);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+}
+.oc-li-cap[data-appear] { animation: oc-li-cap-in .26s ease-out both; }
+@keyframes oc-li-cap-in { from { opacity: 0; } }
+.oc-li-cap-lead { flex: none; position: relative; width: 14px; height: 14px; margin-right: 8px; }
+.oc-li-cap-lead > *, .oc-li-cap-lead svg { position: absolute; left: 0; top: 0; }
+.oc-li-cap-lbl { flex: none; position: relative; height: 16px; overflow: hidden; transition: width .44s cubic-bezier(.3, 1.05, .4, 1); }
+.oc-li-cap-lbl > span { position: absolute; left: 0; top: 0; line-height: 16px; white-space: nowrap; }
+.oc-li-cap-count {
+  flex: none; position: relative; display: flex; justify-content: flex-end; height: 14px; overflow: hidden;
+  font: 500 11px/14px var(--oc-font); color: rgba(var(--oc-ink-rgb), .7); font-variant-numeric: tabular-nums;
+  transition: width .44s cubic-bezier(.3, 1.05, .4, 1), margin .44s cubic-bezier(.3, 1.05, .4, 1), opacity .16s ease;
+}
+.oc-li-fly-dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); }
+/* The dots on their way to and from the capsule's ring (7th board 2 round 3), in their stage's state. */
+.oc-li-dot.oc-li-fly-dot {
+  display: block; width: 7px; height: 7px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid rgba(255, 255, 255, .4);
+  background: transparent;
+}
+.oc-li-fly-dot[data-state="writing"] { border-color: #30d158; }
+.oc-li-fly-dot[data-state="ready"] { border-color: #30d158; background: #30d158; }
+.oc-li-fly-dot[data-state="failed"] { border-color: rgba(255, 122, 112, .7); }
+html[data-li-fly] .oc-li-stages [data-li-dot] { opacity: 0; }
+/* While this copy stands for the column's own capsule, that one is out of sight (same frame). */
+.oc-head-cap[data-li-away] { opacity: 0 !important; pointer-events: none !important; }
+

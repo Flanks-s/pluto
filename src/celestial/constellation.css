@@ -1,0 +1,118 @@
+/* W14 Constellation (L2). IslandConstellation03 + island03.css: ball 24, plate 36 tall radius 18 on glass,
+   hairline back to the parent, the little glass hand. */
+.oc-overlays > .oc-cn { pointer-events: none; }
+.oc-cn { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transform-origin: 0 0; }
+/* The shell can uncover a mounted Constellation in one task (orb detail hand-off, mode flight).
+   Fade its whole drawing independently of the layout alpha that follows the planet every frame. */
+.oc-cn { transition: opacity 200ms ease; }
+.oc-cn-layout { position: absolute; inset: 0; }
+@starting-style {
+  .oc-cn--header { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .oc-cn { transition: none; } }
+.oc-cn-ag { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: opacity 0.3s ease; }
+/* A Dock plate gives way (a drag, the trash or its tip, a raised Tide over it): it fades out where it stands and
+   fades back once they are gone (C-L4-5, L2-10). */
+.oc-cn.yield .oc-cn-ag { opacity: 0; transition: opacity 0.16s ease; }
+.oc-cn.yield .oc-cn-ag * { pointer-events: none !important; }
+.oc-cn-line { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.oc-cn-line path { fill: none; stroke: rgba(var(--oc-ink-rgb), 0.26); stroke-width: 1; stroke-linecap: round; transition: d 0.25s ease; }
+.oc-cn-travel, .oc-cn-flight { position: absolute; left: 0; top: 0; }
+.oc-cn-ag.at-orbit { visibility: hidden; }
+.oc-cn-ag.at-orbit *, .oc-cn-ag.morphing * { pointer-events: none !important; }
+.oc-cn-ag.morphing .oc-cn-line path { opacity: var(--cn-thread-alpha); transition: none; }
+.oc-cn-ag.morphing .oc-cn-wave {
+  opacity: var(--cn-plate-alpha);
+  translate: var(--cn-plate-travel);
+  scale: var(--cn-plate-scale);
+}
+
+.oc-cn-ball {
+  position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; border-radius: 50%; pointer-events: auto;
+  background: var(--oc-glass-plate, rgba(70, 72, 70, 0.72)); box-shadow: inset 0 0 0 0.5px rgba(var(--oc-ink-rgb), 0.3), inset 0 1px 1px rgba(var(--oc-ink-rgb), 0.18), 0 3px 9px rgba(0, 0, 0, 0.34);
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.18s ease 0.1s, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+.oc-cn-ball .oc-cn-moon { position: relative; border-radius: 50%; }
+/* The ball closes into the fist: the ball goes as the hand comes. */
+.oc-cn-ag.has-hand .oc-cn-ball { opacity: 0; transform: scale(0.6); transition: opacity 0.12s ease, transform 0.18s ease; pointer-events: none; }
+.oc-cn-ag.morphing.has-hand .oc-cn-ball {
+  opacity: calc(1 - var(--cn-hand-alpha));
+  transform: scale(calc(1 - 0.4 * var(--cn-hand-alpha)));
+  transition: none;
+}
+.oc-cn-ag.launching.has-hand .oc-cn-ball { opacity: 1; transform: none; pointer-events: none; transition: none; }
+
+.oc-cn-wave { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.oc-cn-wave.waving {
+  animation: oc-cn-wave6 6s linear 0.7s 5, oc-cn-wave12 12s linear 30.7s infinite;
+}
+@media (prefers-reduced-motion: reduce) { .oc-cn-wave.waving { animation: none; } }
+
+.oc-cn-plate {
+  position: absolute; box-sizing: border-box; padding: 0 14px; border-radius: 18px; overflow: hidden; pointer-events: auto;
+  display: flex; flex-direction: column; justify-content: flex-start; padding-top: 4px; cursor: default;
+  -webkit-app-region: no-drag;
+  background: var(--oc-glass-island); box-shadow: var(--oc-island-edge), var(--oc-island-depth);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* R08: the quiet plate's last lines, above the current one, while it is expanded (hover .12 s, or pinned). */
+.oc-cn-hist { overflow: hidden; transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+.oc-cn-hl {
+  font: 500 11px/14px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.55); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+}
+.oc-cn-plate > * { flex: none; }
+.oc-cn-name { font: 600 12px/14px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oc-cn-l { display: flex; align-items: center; gap: 5px; min-width: 0; height: 14px; margin-top: 1px; }
+.oc-cn-l .oc-mark { width: 12px; height: 12px; border-radius: 6px; font-size: 8px; }
+.oc-cn-lt {
+  position: relative; flex: 1; min-width: 0; height: 14px; overflow: hidden;
+  font: 500 11px/14px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.55);
+}
+/* One line each, ellipsis at the plate's width; a new one rolls in from below, the old one rolls up (L2-11). */
+.oc-cn-lr {
+  position: absolute; left: 0; right: 0; top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.oc-cn-lr.in { animation: oc-cn-lr-in 0.46s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.oc-cn-lr.out { animation: oc-cn-lr-out 0.28s ease-in both; }
+@keyframes oc-cn-lr-in {
+  from { transform: translateY(14px); opacity: 0; filter: blur(5px); } to { transform: none; opacity: 1; filter: none; }
+}
+@keyframes oc-cn-lr-out {
+  from { transform: none; opacity: 1; filter: none; }
+  to { transform: translateY(-14px); opacity: 0; filter: blur(5px); }
+}
+@media (prefers-reduced-motion: reduce) { .oc-cn-lr.in, .oc-cn-lr.out { animation-duration: 0.01s; } }
+.oc-cn-ok { flex: none; width: 12px; height: 12px; color: var(--oc-green, #4ae672); }
+.oc-cn-acts { display: flex; gap: 6px; margin-top: 7px; opacity: 0; transition: opacity 0.1s ease; }
+.oc-cn-plate.open .oc-cn-acts { opacity: 1; transition: opacity 0.16s ease 0.08s; }
+.oc-cn-btn {
+  all: unset; box-sizing: border-box; height: 22px; padding: 0 11px; border-radius: 11px; display: inline-flex; align-items: center;
+  font: 600 11.5px/1 var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.92); background: rgba(var(--oc-ink-rgb), 0.13); cursor: default;
+}
+.oc-cn-btn:hover { background: rgba(var(--oc-ink-rgb), 0.2); }
+.oc-cn-btn.go { background: var(--oc-accent); color: var(--oc-on-accent); }
+.oc-cn-btn:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 1px; }
+
+/* The little glass hand: rim under fill gives one outline round the union; it comes in as the ball goes. */
+.oc-cn-hand {
+  position: absolute; left: -9px; top: -5px; overflow: visible; transform-origin: 9px 5px; pointer-events: none;
+  opacity: 0; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.3)); transition: opacity 0.12s ease;
+}
+.oc-cn-ag.has-hand .oc-cn-hand { opacity: 1; pointer-events: auto; transition: opacity 0.18s ease 0.08s; }
+.oc-cn-ag.morphing.has-hand .oc-cn-hand { opacity: var(--cn-hand-alpha); transition: none; }
+.oc-cn-ag.launching.has-hand .oc-cn-hand { opacity: 0; pointer-events: none; transition: none; }
+.oc-cn-ag:is(.launching, .morphing, .at-orbit) .oc-cn-wave.waving { animation: none; }
+.oc-glove-rim > * { fill: none; stroke: rgba(var(--oc-ink-rgb), 0.26); stroke-width: 1.4; }
+.oc-glove-rim > line { stroke-width: 4.74; stroke-linecap: round; }
+.oc-glove-fill > * { fill: var(--oc-glass-glove, rgb(50, 52, 50)); stroke: none; }
+.oc-glove-fill > line { stroke: var(--oc-glass-glove, rgb(50, 52, 50)); stroke-width: 3.34; stroke-linecap: round; }
+.oc-glove-crease > path { fill: none; stroke: rgba(var(--oc-ink-rgb), 0.12); stroke-width: 0.6; stroke-linecap: round; }
+
+/* S3002-03: a live activity task's ball carries its ring (board 2 .cn-ball .la-ring). */
+.oc-cn-ring { display: block; overflow: visible; transform: rotate(-90deg); }
+.oc-cn-ring .t { fill: none; stroke: rgba(var(--oc-ink-rgb), .16); }
+.oc-cn-ring .f { fill: none; stroke: #30d158; transition: stroke-dasharray .5s cubic-bezier(.25, .9, .3, 1); }

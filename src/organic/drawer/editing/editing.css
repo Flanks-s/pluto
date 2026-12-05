@@ -1,0 +1,164 @@
+
+:root {
+  --oc-ed-ease: cubic-bezier(.32, .72, .24, 1);
+  --oc-ed-gw: cubic-bezier(.32, .72, 0, 1);
+}
+
+:root[data-oc-editing] .oc-stage-organic > .oc-organic {
+  transform-origin: 0 0;
+  transition: transform 520ms var(--oc-ed-gw), border-radius 500ms ease;
+}
+:root[data-oc-editing="in"] .oc-stage-organic > .oc-organic,
+:root[data-oc-editing="on"] .oc-stage-organic > .oc-organic {
+  transform: translate(var(--oc-ed-x), var(--oc-ed-y)) scale(var(--oc-ed-s));
+  border-radius: 26px; /* board stage radius, in stage px */
+}
+:root[data-oc-editing="in"] .oc-stage-organic > .oc-organic {
+  transition: transform 520ms var(--oc-ed-gw), border-radius 500ms ease;
+}
+:root[data-oc-editing="on"] .oc-stage-organic > .oc-organic { transition: none; }
+
+/* Window-level parts of the stage go with it: the header islands' sub-agent plates (their drawing is in window px from
+   the window's origin, so the same translate + scale maps them onto the shrunk stage). The Dock's plates go with their
+   planets, which are on the band meanwhile. */
+:root[data-oc-editing] .oc-overlays > .oc-cn--header {
+  translate: 0 0; scale: 1;
+  transition: opacity 200ms ease, translate 520ms var(--oc-ed-gw), scale 520ms var(--oc-ed-gw);
+}
+:root[data-oc-editing="in"] .oc-overlays > .oc-cn--header,
+:root[data-oc-editing="on"] .oc-overlays > .oc-cn--header {
+  translate: var(--oc-ed-x) var(--oc-ed-y); scale: var(--oc-ed-s);
+}
+:root[data-oc-editing="in"] .oc-overlays > .oc-cn--header {
+  transition: opacity 200ms ease, translate 520ms var(--oc-ed-gw), scale 520ms var(--oc-ed-gw);
+}
+:root[data-oc-editing="on"] .oc-overlays > .oc-cn--header { transition: opacity 200ms ease; }
+.oc-overlays > .oc-cn:not(.oc-cn--header) { transition: opacity 200ms ease, filter 140ms ease; }
+:root[data-oc-editing="mount"] .oc-overlays > .oc-cn:not(.oc-cn--header),
+:root[data-oc-editing="in"] .oc-overlays > .oc-cn:not(.oc-cn--header),
+:root[data-oc-editing="on"] .oc-overlays > .oc-cn:not(.oc-cn--header) { filter: opacity(0); }
+
+/* ── the stage's own ground and rim (board glassCss .8 / rimCss 1.6 px fg .2, 500 ms). Their corners follow the stage's
+   own (0 at full size, 26 shrunk, eased with it), so no corner of the sky shows at the start or the end. ── */
+.oc-organic > .oc-ed-under { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
+.oc-ed-stagebg, .oc-ed-edge { position: absolute; inset: 0; border-radius: inherit; }
+.oc-ed-stagebg { opacity: 1; transition: opacity 500ms ease; }
+.oc-ed-edge { box-shadow: inset 0 0 0 0 rgba(var(--oc-ink-rgb), .2); transition: box-shadow 500ms ease; }
+:root[data-oc-editing="in"] .oc-ed-stagebg, :root[data-oc-editing="on"] .oc-ed-stagebg { opacity: .8; }
+:root[data-oc-editing="in"] .oc-ed-edge, :root[data-oc-editing="on"] .oc-ed-edge {
+  box-shadow: inset 0 0 0 1.6px rgba(var(--oc-ink-rgb), .2); }
+:root[data-oc-editing="in"] .oc-ed-stagebg { transition: opacity 500ms ease; }
+:root[data-oc-editing="in"] .oc-ed-edge { transition: box-shadow 500ms ease; }
+
+/* ── over the stage: the shield, dashed frames, hatched bubbles, hollow rings ── */
+.oc-organic > .oc-ed-chrome { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
+.oc-ed-shield { position: absolute; inset: 0; pointer-events: auto; }
+:root[data-oc-editing="out"] .oc-ed-shield { pointer-events: none; }
+
+.oc-ed-edit { position: absolute; inset: 0; opacity: 0; transition: opacity 400ms ease; }
+:root[data-oc-editing="in"] .oc-ed-edit, :root[data-oc-editing="on"] .oc-ed-edit { opacity: 1; }
+:root[data-oc-editing="on"] .oc-ed-edit { transition: none; }
+.oc-ed-frame { position: absolute; left: 0; top: 0; will-change: transform; }
+.oc-ed-frame-line { position: absolute; inset: 0; box-sizing: border-box; border-radius: 22px;
+  border: 1.5px dashed rgba(var(--oc-ink-rgb), .24); }
+.oc-ed-edge-hit { position: absolute; top: 0; bottom: 0; width: 12px; pointer-events: auto; cursor: col-resize;
+  touch-action: none; }
+.oc-ed-edge-hit[data-edge="l"] { left: -6px; }
+.oc-ed-edge-hit[data-edge="r"] { right: -6px; }
+:root[data-oc-editing="out"] .oc-ed-edge-hit { pointer-events: none; }
+.oc-cols-layer[data-l="separators"] { transition: filter 400ms ease; }
+:root[data-oc-editing="in"] .oc-cols-layer[data-l="separators"],
+:root[data-oc-editing="on"] .oc-cols-layer[data-l="separators"] { filter: opacity(0); }
+
+@property --oc-card-cut { syntax: '<length>'; inherits: false; initial-value: 0px; }
+:root .oc-col-full {
+  --oc-card-cut: 0px; transition: --oc-card-cut 300ms var(--oc-ed-ease);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 28px - var(--oc-card-cut)),
+    transparent calc(100% - var(--oc-card-cut)));
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 28px - var(--oc-card-cut)),
+    transparent calc(100% - var(--oc-card-cut)));
+}
+:root[data-oc-editing="in"] .oc-col-full, :root[data-oc-editing="on"] .oc-col-full {
+  --oc-card-cut: var(--oc-ed-cut, 0px); }
+:root[data-oc-editing="in"] .oc-col-full .oc-tr-content::after,
+:root[data-oc-editing="on"] .oc-col-full .oc-tr-content::after {
+  content: ''; display: block; height: var(--oc-ed-cut, 0px); }
+
+/* W7-05 (shot 04, 00:27): in the stage each column's content stays inside its dashed frame. Organic's columns are full
+   bleed (the brief and the transcript run under the title island to the window's top and down behind the input); in the
+   stage that ran past the frame's top over the title island. The column clip takes the frame's top and foot (22 above the
+   column top, 14 above the input; editingPhase writes them ahead as --oc-ed-ftop / --oc-ed-fbot) and its 22 px corners,
+   easing in with the stage (520 ms GravityWell curve) and back out with it. A clip only (paint property): the content
+   is not re-laid or re-drawn. Only while data-oc-editing is set; at rest nothing changes. */
+@property --oc-ed-ct { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --oc-ed-cb { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --oc-ed-cr { syntax: '<length>'; inherits: false; initial-value: 0px; }
+:root[data-oc-editing] .oc-stage-organic .oc-col-clip {
+  clip-path: inset(var(--oc-ed-ct) 0 var(--oc-ed-cb) 0 round var(--oc-ed-cr));
+  transition: --oc-ed-ct 520ms var(--oc-ed-gw), --oc-ed-cb 520ms var(--oc-ed-gw), --oc-ed-cr 520ms var(--oc-ed-gw);
+}
+:root[data-oc-editing="in"] .oc-stage-organic .oc-col-clip,
+:root[data-oc-editing="on"] .oc-stage-organic .oc-col-clip {
+  --oc-ed-ct: var(--oc-ed-ftop, 0px); --oc-ed-cb: var(--oc-ed-fbot, 0px); --oc-ed-cr: 22px;
+}
+:root[data-oc-editing="on"] .oc-stage-organic .oc-col-clip { transition: none; }
+
+.oc-ed-row { position: absolute; inset: 0; opacity: 0; transition: opacity 400ms ease; }
+:root[data-oc-editing="in"] .oc-ed-row, :root[data-oc-editing="on"] .oc-ed-row { opacity: 1; transition: opacity 500ms ease; }
+.oc-ed-bubble-at { position: absolute; }
+.oc-ed-bubble { position: absolute; inset: 0; box-sizing: border-box; border-radius: 24px; pointer-events: auto;
+  cursor: default; border: 1.5px dashed rgba(var(--oc-ink-rgb), .3);
+  background: repeating-linear-gradient(135deg, var(--oc-ed-hatch, rgba(87, 194, 122, .16)) 0 1.6px,
+    transparent 1.6px 7px); }
+.oc-ed-bubble-label { position: absolute; left: 20px; right: 12px; top: 0; bottom: 0; display: flex;
+  align-items: center; font: 400 13.5px var(--oc-font); color: rgba(var(--oc-ink-rgb), .52); white-space: nowrap;
+  overflow: hidden; }
+:root[data-oc-editing="out"] .oc-ed-bubble { pointer-events: none; }
+.oc-stage-organic .oc-bars { transition: opacity 320ms ease; }
+:root[data-oc-editing="out"] .oc-stage-organic .oc-bars { transition: opacity 320ms ease 300ms; }
+/* S0201-09: hidden (visibility) once faded out: at opacity 0 every bar's glass still cost a backdrop-blur pass in every
+   frame of the editing scene. Shown again at once on the way out, before its fade in starts. */
+:root[data-oc-editing="in"] .oc-stage-organic .oc-bars,
+:root[data-oc-editing="on"] .oc-stage-organic .oc-bars { opacity: 0; visibility: hidden; }
+:root[data-oc-editing="in"] .oc-stage-organic .oc-bars { transition: opacity 400ms ease, visibility 0s linear 400ms; }
+
+/* Board nope (r2 nopeA / nopeB, 380 ms): a short sideways shake, in window px whatever the stage's scale. */
+.oc-ed-nope-a { animation: oc-ed-nope-a 380ms cubic-bezier(.3, .7, .4, 1); }
+.oc-ed-nope-b { animation: oc-ed-nope-b 380ms cubic-bezier(.3, .7, .4, 1); }
+@keyframes oc-ed-nope-a {
+  0%, 100% { translate: 0 0; }
+  20% { translate: calc(-4px / var(--oc-ed-s, 1)) 0; }
+  45% { translate: calc(3.5px / var(--oc-ed-s, 1)) 0; }
+  70% { translate: calc(-2px / var(--oc-ed-s, 1)) 0; }
+  88% { translate: calc(1px / var(--oc-ed-s, 1)) 0; }
+}
+@keyframes oc-ed-nope-b {
+  0%, 100% { translate: 0 0; }
+  20% { translate: calc(-4px / var(--oc-ed-s, 1)) 0; }
+  45% { translate: calc(3.5px / var(--oc-ed-s, 1)) 0; }
+  70% { translate: calc(-2px / var(--oc-ed-s, 1)) 0; }
+  88% { translate: calc(1px / var(--oc-ed-s, 1)) 0; }
+}
+
+/* Q2 (user 11-30: orbs move out of the stage, hollow rings stay): board ghosts, 1.8 px solid fg .34, in 400 ms after
+   420 from 'form' (as the band's planets land), out at once; a Dock ring moves with the index. */
+.oc-ed-rings { position: absolute; inset: 0; opacity: 0; transition: opacity 140ms ease; }
+:root[data-dr-band="in"] .oc-ed-rings { opacity: 1; transition: opacity 400ms ease 420ms; }
+:root[data-dr-band="on"] .oc-ed-rings { opacity: 1; transition: none; }
+.oc-ed-ring { position: absolute; box-sizing: border-box; border-radius: 50%;
+  border: 1.8px solid rgba(var(--oc-ink-rgb), .34); }
+.oc-ed-head-ring { left: 0; top: 0; transition: none; will-change: transform; }
+
+/* The Dock's badges and activity rings leave with their planets and come back with them. */
+.oc-stage-organic .oc-dock-orb > .oc-dock-badge, .oc-stage-organic .oc-dock-orb > .oc-dock-activity {
+  transition: opacity 140ms ease; }
+:root[data-oc-editing="mount"] .oc-stage-organic .oc-dock-orb > :is(.oc-dock-activity, .oc-dock-badge),
+:root[data-oc-editing="in"] .oc-stage-organic .oc-dock-orb > :is(.oc-dock-activity, .oc-dock-badge),
+:root[data-oc-editing="on"] .oc-stage-organic .oc-dock-orb > :is(.oc-dock-activity, .oc-dock-badge) { opacity: 0; }
+:root[data-oc-editing="in"] .oc-stage-organic .oc-dock-orb::after,
+:root[data-oc-editing="on"] .oc-stage-organic .oc-dock-orb::after { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-oc-editing] .oc-stage-organic > .oc-organic, .oc-ed-stagebg, .oc-ed-edge, .oc-ed-edit, .oc-ed-rings,
+  .oc-ed-row, :root[data-oc-editing] .oc-stage-organic .oc-col-clip { transition-duration: 1ms !important; }
+}

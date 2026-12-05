@@ -1,0 +1,199 @@
+.oc-band, .oc-ed-sky {
+  --b-space: var(--dr-space, #07090b);
+  --b-ink: var(--dr-ink, rgba(255, 255, 255, .92));
+  --b-line: var(--dr-line, #ffffff);
+  --b-acc: var(--dr-accent, rgb(127, 176, 255));
+  --b-amber: var(--dr-amber, #ffb340);
+  --b-star: var(--dr-star, #ffffff);
+  --b-star-tint: var(--dr-star-tint, color-mix(in srgb, var(--b-acc) 55%, #8fd6e2));
+  --b-ground: var(--dr-sp-ground, radial-gradient(900px 600px at 78% 30%, color-mix(in srgb, var(--b-space) 90%, var(--b-acc)) 0%, transparent 70%),
+    radial-gradient(700px 520px at 12% 80%, color-mix(in srgb, var(--b-space) 94%, var(--b-amber)) 0%, transparent 70%), var(--b-space));
+  --b-glyph: var(--dr-glyph, rgb(from var(--b-line) r g b / .42));
+  --b-rock: var(--dr-rock, color-mix(in srgb, var(--b-acc), var(--b-ink) 40%));
+  --b-lock-on: var(--dr-lock-on, color-mix(in srgb, var(--b-acc), var(--b-ink) 23%));
+  --b-reserved: rgb(from var(--b-lock-on) r g b / .8);
+  --b-tag-bg: var(--dr-tag-bg, var(--b-space));
+  --b-tag-rim: var(--dr-tag-rim, rgb(from var(--b-ink) r g b / .2));
+  --b-tag-tx: var(--dr-tag-tx, rgb(from var(--b-ink) r g b / .88));
+  --b-tag-hot: var(--dr-tag-hot, color-mix(in srgb, var(--b-space) 84%, var(--b-ink)));
+  --b-tag-bad: var(--dr-tag-bad, color-mix(in srgb, var(--b-space) 70%, var(--b-amber)));
+  --b-pill-bg: var(--dr-pill-bg, rgb(from color-mix(in srgb, var(--b-space) 92%, var(--b-acc)) r g b / .94));
+  --b-pill-tx: var(--dr-pill-tx, color-mix(in srgb, var(--b-acc), var(--b-ink) 34%));
+  --b-pill-tx-hot: var(--dr-pill-tx-hot, color-mix(in srgb, var(--b-acc), var(--b-ink) 60%));
+  --b-acc-78: rgb(from var(--b-acc) r g b / .78);
+  --b-ink-14: rgb(from var(--b-ink) r g b / .14);
+  --b-ink-82: rgb(from var(--b-ink) r g b / .82);
+  --b-tip: var(--dr-tip, rgb(from var(--b-ink) r g b / .58));
+  --b-tip-on: var(--dr-tip-on, rgb(from var(--b-ink) r g b / .95));
+  --b-never: var(--dr-never, rgb(from var(--b-ink) r g b / .78));
+}
+
+/* ── the band over the stage (#oc-overlays). Mounted hidden while the Drawer floats (data-dr-band="pre"). ── */
+.oc-band { position: fixed; inset: 0; pointer-events: none; font-family: var(--oc-font); user-select: none;
+  -webkit-user-select: none; }
+:root:not([data-dr-band="in"]):not([data-dr-band="on"]):not([data-dr-band^="out"]) .oc-band { visibility: hidden; }
+.oc-band-svg { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.oc-band-grab { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+
+/* The stage's own planets give way to the band's (board sprites: out 520 ms after the band's copies start landing on
+   'form', back 300 ms after 380 on the way out without saving, at once after a save). A separate filter, so their own
+   opacity (column motion) is left alone. */
+.oc-stage-organic [data-head-planet] > .oc-planet, .oc-stage-organic [data-dock-orb] > .oc-planet {
+  transition: filter 300ms ease 380ms; }
+:root[data-dr-band="in"] .oc-stage-organic [data-head-planet] > .oc-planet,
+:root[data-dr-band="in"] .oc-stage-organic [data-dock-orb] > .oc-planet { filter: opacity(0); transition: filter 520ms ease 520ms; }
+:root[data-dr-band="on"] .oc-stage-organic [data-head-planet] > .oc-planet,
+:root[data-dr-band="on"] .oc-stage-organic [data-dock-orb] > .oc-planet { filter: opacity(0); transition: none; }
+:root[data-dr-band="out-save"] .oc-stage-organic [data-head-planet] > .oc-planet,
+:root[data-dr-band="out-save"] .oc-stage-organic [data-dock-orb] > .oc-planet { transition: filter 300ms ease; }
+
+/* ── the sky, under the stage (.oc-stage-organic's first child) ── */
+.oc-stage-organic > .oc-ed-sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.oc-ed-sky-ground { position: absolute; inset: 0; background: var(--b-ground); opacity: 0; }
+:root[data-oc-editing] .oc-ed-sky-ground { opacity: 1; }
+.oc-ed-sky-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+/* Own compositing layers only while the scene is up (not while the band waits hidden behind the floating Drawer). */
+:root[data-oc-editing] .oc-ed-sky-svg, :root[data-oc-editing] .oc-ed-belt-l { will-change: transform; }
+.oc-ed-belt, .oc-band-belt { position: absolute; inset: 0; }
+/* The orbits' masks as CSS masks on two wrappers (Sky.tsx): composited mask layers, not redrawn with the orbits. */
+.oc-ed-sky-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.oc-ed-orbits { position: absolute; inset: 0; }
+.oc-ed-orbits[data-mask="fade"] { -webkit-mask: url(#oc-sky-orbmask); mask: url(#oc-sky-orbmask); }
+.oc-ed-orbits[data-mask="quiet"] { -webkit-mask: url(#oc-sky-quietO); mask: url(#oc-sky-quietO); }
+.oc-ed-belt-l { position: absolute; left: 0; top: 0; overflow: visible; }
+.oc-ed-stars { opacity: 0; transition: opacity 300ms ease; }
+:root[data-oc-editing]:not([data-oc-editing="out"]):not([data-dr-band^="out"]) .oc-ed-stars { opacity: 1;
+  transition: opacity 700ms ease 200ms; }
+:root[data-dr-band="on"] .oc-ed-stars { transition: none; }
+
+/* ── planets ── */
+.oc-band-planet { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.oc-band-py { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.oc-band-pf { position: absolute; left: 0; top: 0; }
+.oc-band-sprite { position: absolute; inset: 0; transition: opacity 420ms ease; }
+.oc-band-sprite > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.oc-band-glyph { position: absolute; left: -33.3%; top: -33.3%; width: 166.7%; height: 166.7%; overflow: visible; pointer-events: none;
+  transition: opacity 420ms ease; }
+.oc-band-badring { position: absolute; inset: -6px; border-radius: 50%; box-sizing: border-box; border: 1.2px dashed var(--b-amber);
+  pointer-events: none; transition: opacity 200ms ease; }
+/* A planet takes the sun's light: the lit side sweeps in from the sun (left), 900 ms (board litA / litB). */
+.oc-lit-A, .oc-lit-B { -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 62%); mask-image: linear-gradient(90deg, #000 40%, transparent 62%);
+  -webkit-mask-size: 300% 100%; mask-size: 300% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0; mask-position: 0 0; }
+.oc-lit-A { animation: oc-lit-A 900ms cubic-bezier(.4, .1, .2, 1) backwards; }
+.oc-lit-B { animation: oc-lit-B 900ms cubic-bezier(.4, .1, .2, 1) backwards; }
+@keyframes oc-lit-A { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+@keyframes oc-lit-B { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+/* nope: a short sideways shake (board nopeA / nopeB, 380 ms) */
+.oc-nope-A { animation: oc-nope-A 380ms cubic-bezier(.3, .7, .4, 1); }
+.oc-nope-B { animation: oc-nope-B 380ms cubic-bezier(.3, .7, .4, 1); }
+@keyframes oc-nope-A { 0%, 100% { translate: 0 0; } 20% { translate: -4px 0; } 45% { translate: 3.5px 0; } 70% { translate: -2px 0; } 88% { translate: 1px 0; } }
+@keyframes oc-nope-B { 0%, 100% { translate: 0 0; } 20% { translate: -4px 0; } 45% { translate: 3.5px 0; } 70% { translate: -2px 0; } 88% { translate: 1px 0; } }
+
+/* ── orbits: the offending ones flash amber twice when the draft turns unsavable (board drAmber, 800 ms) ── */
+.oc-orbflash-A { animation: oc-orbflash-A 800ms ease backwards; }
+.oc-orbflash-B { animation: oc-orbflash-B 800ms ease backwards; }
+@keyframes oc-orbflash-A { 0%, 100% { stroke-opacity: .8; } 20%, 60% { stroke-opacity: 1; stroke-width: 1.6px; } 40%, 80% { stroke-opacity: .15; } }
+@keyframes oc-orbflash-B { 0%, 100% { stroke-opacity: .8; } 20%, 60% { stroke-opacity: 1; stroke-width: 1.6px; } 40%, 80% { stroke-opacity: .15; } }
+
+/* ── the Kuiper belt's pill (board: 18 high, 9.5 px bold, accent with a glow; hot = hovered or dragged) ── */
+.oc-band-beltlabel { position: absolute; left: 0; top: 0; translate: -50% 0; height: 18px; display: flex; align-items: center;
+  gap: 6px; padding: 0 8px; border-radius: 9px; box-sizing: border-box; font-size: 9.5px; font-weight: 700;
+  letter-spacing: .09em; line-height: 1; white-space: nowrap; pointer-events: none; z-index: 11;
+  background: var(--b-pill-bg); color: var(--b-pill-tx);
+  box-shadow: inset 0 0 0 1px rgb(from var(--b-acc) r g b / .5), 0 0 10px rgb(from var(--b-acc) r g b / .24); }
+.oc-band-beltlabel[data-hot] { color: var(--b-pill-tx-hot);
+  box-shadow: inset 0 0 0 1px var(--b-acc-78), 0 0 var(--glow-r, 16px) rgb(from var(--b-acc) r g b / var(--glow-a, .42)); }
+.oc-band-beltnum { display: inline-block; height: 12px; line-height: 12px; overflow: hidden; }
+.oc-band-beltnum > span { display: inline-block; }
+.oc-band-belt-hit { cursor: ew-resize; }
+/* The number flips (board drTkU / drTkD, 340 ms) and the pill flashes (drPl, 300 ms) when the belt crosses an orbit. */
+.oc-tk-uA, .oc-tk-uB { animation: oc-tk-u 340ms cubic-bezier(.3, 1.3, .5, 1) backwards; }
+.oc-tk-uB { animation-name: oc-tk-u2; }
+.oc-tk-dA, .oc-tk-dB { animation: oc-tk-d 340ms cubic-bezier(.3, 1.3, .5, 1) backwards; }
+.oc-tk-dB { animation-name: oc-tk-d2; }
+@keyframes oc-tk-u { 0% { transform: translateY(90%); opacity: 0; } 60% { transform: translateY(-14%); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes oc-tk-u2 { 0% { transform: translateY(90%); opacity: 0; } 60% { transform: translateY(-14%); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes oc-tk-d { 0% { transform: translateY(-90%); opacity: 0; } 60% { transform: translateY(14%); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes oc-tk-d2 { 0% { transform: translateY(-90%); opacity: 0; } 60% { transform: translateY(14%); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.oc-pl-A { animation: oc-pl-A 300ms cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.oc-pl-B { animation: oc-pl-B 300ms cubic-bezier(.3, 1.4, .5, 1) backwards; }
+@keyframes oc-pl-A { 0% { scale: 1; } 40% { scale: 1.09; } 100% { scale: 1; } }
+@keyframes oc-pl-B { 0% { scale: 1; } 40% { scale: 1.09; } 100% { scale: 1; } }
+
+/* ── name tags (board: 20 high, 11 px, 9 px padding; threaded on their orbits, the line runs into the rounded tag) ── */
+.oc-band-tag { position: absolute; left: 0; top: 0; height: 20px; box-sizing: border-box; border-radius: 10px; display: flex;
+  align-items: center; justify-content: center; padding: 0 9px; font-size: 11px; font-weight: 500; line-height: 20px;
+  white-space: nowrap; overflow: hidden; background: var(--b-tag-bg); box-shadow: inset 0 0 0 1px var(--b-tag-rim);
+  color: var(--b-tag-tx); }
+.oc-band-tag[data-look="bad"] { background: var(--b-tag-bad); box-shadow: inset 0 0 0 1px var(--b-amber); }
+.oc-band-tag[data-look="hot"] { background: var(--b-tag-hot); box-shadow: inset 0 0 0 1px rgb(from var(--b-ink) r g b / .4);
+  color: rgb(from var(--b-ink) r g b / .96); }
+.oc-band-tag[data-look="carried"] { background: var(--b-tag-hot); color: var(--b-ink);
+  box-shadow: inset 0 0 0 1px rgb(from var(--b-ink) r g b / .3), 0 10px 24px rgba(0, 0, 0, .4); }
+.oc-band-tag-text { white-space: nowrap; }
+/* r2's live activity (S3002-02 registry) with the shipped notify icons at the board's 12 px. */
+.oc-band-tag:has(.oc-band-tag-ic), .oc-band-tag:has(.oc-band-tag-count) { gap: 6px; }
+.oc-band-tag-count { color: rgb(from var(--b-ink) r g b / .5); font-variant-numeric: tabular-nums; }
+.oc-band-tag .oc-band-tag-ic { width: 12px; height: 12px; font-size: 10px; flex: none; }
+.oc-band-tag .l4n-ic-ring { -webkit-mask: radial-gradient(circle, transparent 4.2px, #000 4.6px); mask: radial-gradient(circle, transparent 4.2px, #000 4.6px); }
+.oc-tagflash-A { animation: oc-tagflash-A 800ms ease backwards; }
+.oc-tagflash-B { animation: oc-tagflash-B 800ms ease backwards; }
+@keyframes oc-tagflash-A { 0%, 40%, 80%, 100% { box-shadow: inset 0 0 0 1px var(--b-amber); }
+  20%, 60% { box-shadow: inset 0 0 0 1px var(--b-amber), 0 0 0 3px rgb(from var(--b-amber) r g b / .45); } }
+@keyframes oc-tagflash-B { 0%, 40%, 80%, 100% { box-shadow: inset 0 0 0 1px var(--b-amber); }
+  20%, 60% { box-shadow: inset 0 0 0 1px var(--b-amber), 0 0 0 3px rgb(from var(--b-amber) r g b / .45); } }
+
+/* ── locks: line padlock 13 px right of the planet's centre; the theme's line ink unlocked, the accent tint locked ── */
+.oc-band-lock { -webkit-appearance: none; appearance: none; position: absolute; left: 0; top: 0; width: 22px; height: 24px;
+  margin: 0; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transform-origin: 0 0; z-index: 13; outline: none; --ink: var(--b-glyph); }
+.oc-band-lock[data-locked] { --ink: var(--b-lock-on); }
+.oc-band-lock:focus-visible { box-shadow: 0 0 0 1.5px var(--b-acc); border-radius: 6px; }
+.oc-band-lock-body { stroke: var(--ink); transition: stroke 220ms ease; }
+.oc-band-shackle { stroke: var(--ink); transform-box: view-box; transform-origin: 3.4px 7px;
+  transition: transform 340ms cubic-bezier(.3, 1.35, .5, 1), stroke 220ms ease; }
+.oc-band-glint { position: absolute; left: -6px; top: -5px; width: 34px; height: 34px; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(circle, rgb(from var(--b-acc) r g b / .55) 0%, rgb(from var(--b-acc) r g b / .14) 40%, transparent 68%); }
+.oc-gl-A { animation: oc-gl-A 560ms ease-out backwards; }
+.oc-gl-B { animation: oc-gl-B 560ms ease-out backwards; }
+@keyframes oc-gl-A { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes oc-gl-B { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
+
+/* ── a list row carried onto the band (claim) ── */
+.oc-band-carry { position: absolute; left: 0; top: 0; height: 26px; box-sizing: border-box; border-radius: 13px; display: flex;
+  align-items: center; gap: 8px; padding: 0 12px 0 6px; background: var(--b-tag-hot); z-index: 33; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgb(from var(--b-ink) r g b / .16), 0 10px 26px rgba(0, 0, 0, .45); font-size: 12px;
+  font-weight: 500; white-space: nowrap; color: rgb(from var(--b-ink) r g b / .95); }
+.oc-band-carry-orb { position: relative; width: 16px; height: 16px; flex: none; }
+.oc-band-carry-none { width: 12px; height: 12px; margin: 0 2px; border-radius: 50%; box-sizing: border-box;
+  border: 1px dashed rgb(from var(--b-ink) r g b / .4); flex: none; }
+
+/* ── Voyager 1 (under the stage) and its hit layer (over it); NEVER SETTLE ── */
+.oc-ed-voy, .oc-ed-voy-hit { position: absolute; left: 0; top: 0; }
+.oc-ed-voy > svg, .oc-ed-voy-hit > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.oc-ed-voy-hit > svg { pointer-events: none; }
+.oc-ed-voy-hit { z-index: 12; }
+.oc-ed-voy { opacity: 0; transition: opacity 300ms ease; }
+:root[data-oc-editing]:not([data-oc-editing="out"]):not([data-dr-band^="out"]) .oc-ed-voy { opacity: .35;
+  transition: opacity 800ms ease 500ms; }
+:root[data-dr-band="on"] .oc-ed-voy { transition: none; }
+.oc-ed-signal { animation: oc-ed-signal 1100ms ease-out backwards; }
+@keyframes oc-ed-signal { 0% { opacity: 0; } 20% { opacity: .9; } 100% { opacity: 0; } }
+.oc-ed-never { position: absolute; top: 0; font-size: 10.5px; font-weight: 600; white-space: nowrap; pointer-events: none;
+  color: var(--b-never); opacity: 0; letter-spacing: .7em; transition: opacity 240ms ease, letter-spacing 820ms cubic-bezier(.32, .72, .24, 1); }
+:root[data-oc-editing]:not([data-dr-band^="out"]) .oc-ed-never[data-on] { opacity: 1; letter-spacing: .32em;
+  transition: opacity 620ms ease, letter-spacing 820ms cubic-bezier(.32, .72, .24, 1); }
+
+/* ── the tips band (top 33, from the stage's left edge to Voyager; board tipsCss) ── */
+.oc-ed-tips { position: absolute; height: 22px; display: flex; align-items: center; gap: 26px; z-index: 12;
+  pointer-events: none; white-space: nowrap; }
+.oc-ed-tip { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 500; color: var(--b-tip);
+  transition: color 220ms ease; }
+.oc-ed-tip svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.oc-ed-tip[data-on] { color: var(--b-tip-on); }
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-lit-A, .oc-lit-B, .oc-gl-A, .oc-gl-B, .oc-ed-signal { animation: none; }
+  .oc-tk-uA, .oc-tk-uB, .oc-tk-dA, .oc-tk-dB, .oc-pl-A, .oc-pl-B { animation-timing-function: ease-out; }
+}

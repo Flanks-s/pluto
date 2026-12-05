@@ -1,0 +1,186 @@
+/* Composer bars in the Dock row (W05, L1). Sources: boards orrery.css .oy-bub / .oy-grip / .oy-send,
+   playground.css .pg-bub / .pg-ta / .pg-chip / .pg-round; macOS Native/NativeComposerControls.swift (bar 48, controls
+   26, inset 11, gap 4). Geometry and fades are written per frame by columnMotion; only a bar's height growth for
+   extra lines transitions here (Playground02 .pg-bub: height .32 s spring). */
+
+.oc-bars { position: absolute; inset: 0; pointer-events: none; }
+
+/* One material for a bar, everywhere it appears (rest, drag carrier, Peek): U32. Lanes reuse this class. */
+.oc-glass-bar {
+  background: var(--oc-glass-bar, rgba(52, 53, 52, .62));
+  box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .16), inset 0 1px 0 rgba(var(--oc-ink-rgb), .05), 0 6px 18px rgba(0,0,0,.24);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5);
+}
+
+.oc-bar { position: absolute; left: 0; top: 0; height: 48px; width: 0; pointer-events: none; --bar-h: 48px; }
+.oc-bar-shape {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--bar-h); border-radius: 24px; overflow: hidden;
+  pointer-events: auto; cursor: text;
+  transition: height .32s cubic-bezier(.22,1,.36,1), background-color .18s ease;
+}
+.oc-bar-shape:focus-within { background: var(--oc-glass-bar-focus, rgba(60, 61, 60, .7)); }
+/* S0201-13 r6: a Dock bar's drop shadow (0 6px 18px) is drawn by .oc-bar-shadow, the glass's sibling just under it with
+   no backdrop-filter, at the glass's box (DockBars mirrorShadow); the glass keeps only its inner rim. A shadow on the
+   glass itself widened its render surface past the 12 px gap, and one column's change merged every bar into the frame's
+   damage (S0201-13 round 5). Other glass bars (drag carrier, Peek) keep .oc-glass-bar's shadow. */
+.oc-bar-shadow {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--bar-h); border-radius: 24px; pointer-events: none;
+  box-shadow: 0 6px 18px rgba(0,0,0,.24);
+  transition: height .32s cubic-bezier(.22,1,.36,1);
+}
+.oc-bar-shadow.is-ghost { box-shadow: none; }
+.oc-bar > .oc-bar-shape.oc-glass-bar:not(.is-ghost) {
+  box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .16), inset 0 1px 0 rgba(var(--oc-ink-rgb), .05);
+}
+/* A leaving bar whose slot was taken over: no glass of its own, only its words fading over the new bar's glass. */
+.oc-bar-shape.is-ghost, .oc-glass-bar.is-ghost { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Grip (macOS DockNode.place / hoverGrip): 34 x 5, white .28, straddling the top edge; on its 64 x 16 handle it grows
+   to 44 x 6 at .55. */
+.oc-bar-grip-zone {
+  position: absolute; left: 50%; bottom: calc(var(--bar-h) - 8px); width: 64px; height: 16px; margin-left: -32px;
+  display: flex; align-items: center; justify-content: center; pointer-events: auto; cursor: default;
+  transition: bottom .32s cubic-bezier(.22,1,.36,1);
+}
+.oc-bar-grip {
+  display: block; width: 34px; height: 5px; border-radius: 3px; background: rgba(var(--oc-ink-rgb), .28);
+  transition: width .12s ease, height .12s ease, background-color .12s ease;
+}
+.oc-bar-grip-zone:hover .oc-bar-grip { width: 44px; height: 6px; background: rgba(var(--oc-ink-rgb), .55); }
+.oc-bar-grip-zone.is-split { cursor: grab; }
+.oc-bar-grip-zone.is-split .oc-bar-grip { opacity: 0; }
+.oc-bar-grip-zone.is-split:hover .oc-bar-grip { opacity: 1; }
+
+/* A form's content: laid out at its own width, left-anchored, clipped by the shape (never squeezed: U07, U08). */
+.oc-bar-form { position: absolute; left: 0; bottom: 0; height: 100%; display: flex; align-items: flex-end; box-sizing: border-box; }
+.oc-bar-form.is-moving { will-change: opacity, filter; }
+.oc-bar-full { padding: 0 11px; gap: 4px; }
+.oc-bar-brief { padding: 0 11px 0 21px; gap: 4px; }
+.oc-bar-side { flex: none; height: 48px; display: flex; align-items: center; gap: 4px; }
+/* Attach and the editor together, so Focused's LL inset slides them as one (transform only). */
+.oc-bar-lead { flex: 1 1 auto; min-width: 0; align-self: stretch; display: flex; align-items: flex-end; gap: 4px; }
+
+/* Editor: one line sits in the middle of the 48 row, level with the model label and the buttons (U01). */
+.oc-ed { position: relative; flex: 1 1 auto; min-width: 0; align-self: stretch; cursor: text; }
+.oc-bar-full .oc-ed { margin: 0 4px; }
+.oc-bar-full .tight-model .oc-ed { margin-inline: 0; }
+.oc-ed-ta, .oc-ed-ph, .oc-ed-mirror {
+  font: inherit; font-size: 13px; line-height: 19px; letter-spacing: 0;
+}
+.oc-ed-ta {
+  all: unset; position: absolute; left: 0; right: 0; bottom: 15px; box-sizing: border-box; display: block;
+  font-family: var(--oc-font); font-size: 13px; line-height: 19px; color: rgba(var(--oc-ink-rgb), .92);
+  white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; overflow-y: hidden; resize: none;
+  caret-color: rgba(var(--oc-ink-rgb), .92); cursor: text; user-select: text;
+  scrollbar-width: none; /* never a scrollbar, even when long (M48) */
+}
+.oc-ed-ta::-webkit-scrollbar { display: none; }
+.oc-ed-ta.scrolls { overflow-y: auto; }
+.oc-ed-ph {
+  position: absolute; left: 0; right: 0; bottom: 15px; height: 19px; pointer-events: none;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; /* never wraps or folds */
+  font-family: var(--oc-font); color: rgba(var(--oc-ink-rgb), .38); transition: color .18s ease;
+}
+.oc-bar-shape:hover .oc-ed-ph { color: rgba(var(--oc-ink-rgb), .5); }
+.oc-ed-mirror {
+  position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none;
+  font-family: var(--oc-font); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+/* A brief bar's draft reads at 0.72 until it has the focus (DockNode.refreshWords: draft 0.72, "Reply…" 0.38). */
+.oc-bar-brief .oc-ed-ta:not(:focus) { color: rgba(var(--oc-ink-rgb), .72); }
+
+/* Controls (NativeComposerControls: 26 in a 48 bar). */
+.oc-cbtn {
+  all: unset; box-sizing: border-box; flex: none; width: 26px; height: 26px; border-radius: 13px;
+  display: inline-flex; align-items: center; justify-content: center; color: rgba(var(--oc-ink-rgb), .55); cursor: default;
+}
+.oc-cbtn:hover { background: rgba(var(--oc-ink-rgb), .1); color: rgba(var(--oc-ink-rgb), .92); }
+.oc-cbtn:focus-visible, .oc-send:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 1px; }
+.oc-cbtn svg { width: 14px; height: 14px; }
+.oc-send {
+  all: unset; box-sizing: border-box; flex: none; width: 26px; height: 26px; border-radius: 13px;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--oc-on-accent); background: var(--oc-accent); cursor: default;
+  transition: background-color .18s ease, color .18s ease;
+}
+.oc-send:hover { background: var(--oc-accent-hover, #4a88f8); }
+.oc-send:disabled { background: rgba(var(--oc-ink-rgb), .1); color: rgba(var(--oc-ink-rgb), .35); }
+.oc-send-slot { flex: none; width: 26px; height: 26px; }
+/* The shared Send: at the bar's right end in its 48 row, outside both forms, so it never fades between them. */
+.oc-send-shared { position: absolute; right: 11px; bottom: 11px; }
+.oc-stop { background: rgba(var(--oc-ink-rgb), .14); color: rgba(var(--oc-ink-rgb), .92); }
+.oc-stop:hover { background: rgba(var(--oc-ink-rgb), .22); }
+/* Queued messages: a count in words, never a hamburger (U23). */
+.oc-queued {
+  flex: none; height: 22px; padding: 0 8px; border-radius: 11px; display: inline-flex; align-items: center;
+  font-size: 11.5px; line-height: 16px; font-weight: 600; color: rgba(var(--oc-ink-rgb), .62); background: rgba(var(--oc-ink-rgb), .08);
+  white-space: nowrap; font-variant-numeric: tabular-nums; cursor: default;
+}
+.oc-att {
+  flex: none; max-width: 150px; height: 24px; padding: 0 2px 0 8px; border-radius: 12px; display: inline-flex;
+  align-items: center; gap: 5px; font-size: 11.5px; font-weight: 500; color: rgba(var(--oc-ink-rgb), .78);
+  background: rgba(var(--oc-ink-rgb), .08); white-space: nowrap; cursor: default;
+}
+.oc-att-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* A narrow bar (fullDensity 3): the attachment as its icon; the name stays in the tooltip. */
+.oc-att.icon .oc-att-name { display: none; }
+.oc-att svg { width: 12px; height: 12px; flex: none; opacity: .7; }
+.oc-att-x { all: unset; width: 20px; height: 20px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: rgba(var(--oc-ink-rgb), .55); }
+.oc-att-x:hover { background: rgba(var(--oc-ink-rgb), .12); color: rgb(var(--oc-ink-rgb)); }
+
+/* The plain menu look of the old model picker (W05). The picker no longer uses it (R20, picker.css); kept because L1's
+   IslandMenu (columns/IslandMenu.tsx) reuses these classes until R04 removes the island menu. */
+.oc-mp-catch { position: absolute; inset: 0; background: transparent; }
+.oc-mp {
+  position: absolute; width: 236px; box-sizing: border-box; padding: 6px; border-radius: 14px;
+  color: rgba(var(--oc-ink-rgb), .92); font-size: 13px; line-height: 18px; outline: none;
+  background: var(--oc-glass-mp, rgba(40, 41, 40, .9));
+  box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .16), 0 12px 32px rgba(0,0,0,.42), 0 2px 6px rgba(0,0,0,.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4);
+  transform-origin: var(--mp-ox, 50%) 100%;
+  animation: oc-mp-in .14s cubic-bezier(.22,1,.36,1);
+}
+.oc-mp.closing { animation: oc-mp-out .1s ease forwards; pointer-events: none; }
+@keyframes oc-mp-in { from { opacity: 0; transform: translateY(4px) scale(.97); } }
+@keyframes oc-mp-out { to { opacity: 0; transform: translateY(2px) scale(.98); } }
+.oc-mp-cap { padding: 6px 10px 4px; font-size: 11px; line-height: 14px; font-weight: 600; color: rgba(var(--oc-ink-rgb), .4); }
+.oc-mp-row {
+  all: unset; box-sizing: border-box; width: 100%; height: 30px; padding: 0 10px; border-radius: 8px;
+  display: flex; align-items: center; gap: 8px; cursor: default; white-space: nowrap;
+}
+.oc-mp-row.hi { background: rgba(var(--oc-ink-rgb), .08); }
+.oc-mp-row .oc-mp-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.oc-mp-row .oc-mp-check { flex: none; width: 14px; height: 14px; color: rgba(var(--oc-ink-rgb), .92); }
+.oc-mp-row.dim { color: rgba(var(--oc-ink-rgb), .75); }
+.oc-mp-sep { height: 1px; margin: 6px 6px; background: rgba(var(--oc-ink-rgb), .1); }
+
+/* The neck between a sidechat's composer and its parent's bar (Sidechat02 NECK_H 12): the bar material, hairlines on
+   its long edges only (its ends sit inside the two bars). Under the bars in the DOM. */
+.oc-pane-neck {
+  position: absolute; left: 0; top: 0; width: 0; pointer-events: none;
+  background: var(--oc-glass-bar, rgba(52, 53, 52, .62));
+  box-shadow: inset 0 .5px 0 rgba(var(--oc-ink-rgb), .16), inset 0 -.5px 0 rgba(var(--oc-ink-rgb), .16);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5);
+}
+
+.oc-core-write-feedback {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  right: 0;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  color: var(--oc-text, #ddd);
+  background: var(--oc-panel, #292a2d);
+  border-radius: 8px;
+  font-size: 12px;
+  pointer-events: auto;
+  overflow-wrap: anywhere;
+  z-index: 2;
+}
+.oc-core-write-feedback button {
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}

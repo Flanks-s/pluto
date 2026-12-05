@@ -1,0 +1,309 @@
+/* Normie (L5). Numbers from Playground02 (playground.css / orrery.css) unless marked; colours tuned for a
+   Windows 11 dark window (Mica-like sidebar, Segoe UI Variable). 1 CSS px = 1 macOS pt. */
+.oc-normie { position: absolute; inset: 0; overflow: hidden; }
+/* Tokens; also on .nm-vars so the mode flight's composer copy (outside .oc-normie) resolves the same colours. */
+.oc-normie, .nm-vars {
+  --nm-ink: rgba(var(--oc-ink-rgb), 0.92);
+  --nm-l2: rgba(var(--oc-ink-rgb), 0.62);
+  --nm-l3: rgba(var(--oc-ink-rgb), 0.42);
+  --nm-hair: rgba(var(--oc-ink-rgb), 0.08);
+  --nm-accent: var(--oc-nm-accent, #4f8cff);
+  --nm-green: #32d74b;
+  --nm-red: #ff453a;
+  --nm-yellow: #ffd60a;
+  --nm-main-bg: var(--oc-bg);
+}
+
+/* ---------- Main (full window under the sidebar, so the sidebar can slide away over it) ---------- */
+.nm-main { position: absolute; inset: 0; background: var(--nm-main-bg); }
+.nm-main-in { position: absolute; inset: 0; transform-origin: 62% 50%; }
+.nm-tb-title {
+  position: absolute; top: 8px; height: 36px; display: flex; align-items: center; gap: 8px; min-width: 0;
+  font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--nm-ink);
+}
+.nm-tb-name { overflow: hidden; text-overflow: ellipsis; }
+.nm-tb-proj {
+  font-size: 12px; font-weight: 500; color: rgba(var(--oc-ink-rgb), 0.35); overflow: hidden; text-overflow: ellipsis;
+}
+.nm-read { position: absolute; }
+.nm-empty { position: absolute; top: 45%; text-align: center; color: var(--nm-l3); }
+/* An empty conversation's placeholder (New Chat), centred in the reading area, never taking clicks. */
+.nm-new {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 0 20px; text-align: center; pointer-events: none;
+}
+.nm-new-t { font-size: 22px; line-height: 28px; font-weight: 600; color: var(--nm-ink); }
+.nm-new-s { font-size: 13px; line-height: 18px; color: var(--nm-l2); }
+
+/* Icon buttons (board .pg-ibtn: 36 px round, white 8 %). They sit in the 36 px window-drag strip: `all: unset` drops
+   .oc-no-drag's app-region, so it is set again here, or their upper 28 px drag the window (R17, WM20 on the Mac). */
+.nm-ibtn {
+  all: unset; -webkit-app-region: no-drag;
+  position: absolute; z-index: 3; top: 8px; width: 36px; height: 36px; border-radius: 18px;
+  display: flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box;
+  background: rgba(var(--oc-ink-rgb), 0.08); color: rgba(var(--oc-ink-rgb), 0.75); cursor: default;
+}
+.nm-ibtn:hover { background: rgba(var(--oc-ink-rgb), 0.11); color: rgb(var(--oc-ink-rgb)); }
+.nm-ibtn:active { background: rgba(var(--oc-ink-rgb), 0.08); }
+.nm-ibtn.on { background: rgba(var(--oc-ink-rgb), 0.18); color: rgb(var(--oc-ink-rgb)); }
+.nm-ibtn:focus-visible { outline: 2px solid var(--nm-accent); outline-offset: 1px; }
+.nm-tb-stat { font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.oc-normie .plus, .nm-vars .plus { color: var(--nm-green); }
+.oc-normie .minus, .nm-vars .minus { color: #ff7a70; }
+
+/* ---------- Sidebar ---------- */
+/* Material shared by the leading sidebar and trailing inspector split panes. */
+.nm-side, .nm-insp {
+  background: var(--oc-glass-side);
+  -webkit-backdrop-filter: blur(30px) saturate(1.3);
+  backdrop-filter: blur(30px) saturate(1.3);
+}
+.nm-side {
+  position: absolute; z-index: 3; left: 0; top: 0; bottom: 0; width: 240px;
+  box-shadow: inset -1px 0 0 var(--nm-hair);
+}
+.nm-side-brand {
+  position: absolute; left: 18px; top: 8px; height: 36px; display: flex; align-items: center;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.1px; color: var(--nm-l3); pointer-events: none;
+}
+/* Board .pg-side: Hide Sidebar, then New Chat at the right end. */
+.nm-side-hide { left: 152px; }
+.nm-side-new { left: 196px; }
+.nm-search {
+  position: absolute; left: 10px; top: 62px; width: 220px; height: 28px; border-radius: 14px;
+  display: flex; align-items: center; gap: 6px; padding: 0 6px 0 10px; box-sizing: border-box;
+  background: rgba(var(--oc-ink-rgb), 0.07); color: var(--nm-l3);
+}
+/* Board .pg-search / macOS searchPlate: a white 7 % pill, 11 % while it has the caret. Text 13 as on macOS. */
+.nm-search:focus-within { background: rgba(var(--oc-ink-rgb), 0.11); }
+.nm-search svg { flex: none; }
+.nm-search input { all: unset; flex: 1; min-width: 0; font-size: 13px; line-height: 18px; color: var(--nm-ink); cursor: text; user-select: text; }
+.nm-search input::placeholder { color: var(--nm-l3); }
+.nm-search-x {
+  all: unset; width: 20px; height: 20px; border-radius: 4px; flex: none; display: flex; align-items: center; justify-content: center;
+  color: var(--nm-l2); cursor: default;
+}
+.nm-search-x:hover { background: rgba(var(--oc-ink-rgb), 0.08); }
+
+.nm-side-list {
+  position: absolute; left: 0; right: 0; top: 98px; bottom: 56px; padding: 18px 0 8px; box-sizing: border-box;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(var(--oc-ink-rgb), .18) transparent;
+}
+.nm-grp {
+  all: unset; display: flex; align-items: center; gap: 6px; height: 32px; width: 100%; box-sizing: border-box;
+  padding: 0 16px 0 22px; font-size: 11.5px; line-height: 14px; font-weight: 600; color: rgba(var(--oc-ink-rgb), 0.55);
+  cursor: default;
+}
+.nm-grp:hover { color: var(--nm-ink); }
+.nm-grp:focus-visible { outline: 2px solid var(--nm-accent); outline-offset: -2px; }
+.nm-chv { flex: none; transition: transform 0.16s ease; }
+.nm-grp.open .nm-chv { transform: rotate(90deg); }
+.nm-grp-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm-grp-n { margin-left: auto; font-weight: 500; color: rgba(var(--oc-ink-rgb), 0.35); font-variant-numeric: tabular-nums; }
+
+.nm-row { all: unset; position: relative; display: block; width: 100%; height: 32px; cursor: default; }
+/* Selection as macOS NormieSidebarRowView draws it (inset 10, radius 8, full row) at the board's white 10 %. */
+.nm-row-bg { position: absolute; left: 10px; right: 10px; top: 0; bottom: 0; border-radius: 8px; }
+.nm-row:hover .nm-row-bg { background: rgba(var(--oc-ink-rgb), 0.05); }
+.nm-row.sel .nm-row-bg { background: rgba(var(--oc-ink-rgb), 0.1); }
+.nm-row:focus-visible .nm-row-bg { box-shadow: 0 0 0 2px var(--nm-accent); }
+.nm-row-planet { position: absolute; left: 39px; top: 8px; width: 16px; height: 16px; display: block; }
+.nm-row-planet > * { position: absolute; left: 0; top: 0; }
+.nm-row-t {
+  position: absolute; left: 63px; right: 44px; top: 7px; font-size: 13px; line-height: 18px; font-weight: 400;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(var(--oc-ink-rgb), 0.82);
+}
+.nm-row.sel .nm-row-t { color: rgb(var(--oc-ink-rgb)); }
+.nm-row-st { position: absolute; right: 18px; top: 9px; height: 14px; display: flex; align-items: center; justify-content: flex-end; color: var(--nm-l2); }
+.nm-row-age { font-size: 11px; color: var(--nm-l3); font-variant-numeric: tabular-nums; }
+.nm-side-none { padding: 8px 22px; font-size: 12px; line-height: 17px; color: var(--nm-l3); }
+
+/* Status marks (orrery.css .oy-mark). */
+.nm-mark {
+  width: 14px; height: 14px; border-radius: 7px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 9.5px; font-weight: 800; line-height: 1; color: #111;
+}
+.nm-mark.yellow { background: var(--nm-yellow); }
+.nm-mark.red { background: var(--nm-red); color: #fff; }
+.nm-mark.green { background: var(--nm-green); color: #0c2a12; }
+
+/* Spinner: clockwise, one spoke per step (M19). */
+/* S0102-10 (W6-17): the turn (0.8 s, steps(8, end), clockwise) is a Web Animation in bits.tsx Spinner. */
+.nm-spin { display: block; color: rgba(var(--oc-ink-rgb), 0.85); }
+
+/* Account row (board: separator 55 px above the bottom, avatar 26 px at 17 px). */
+.nm-side-foot { position: absolute; left: 0; right: 0; bottom: 55px; height: 1px; background: var(--nm-hair); }
+.nm-account { all: unset; position: absolute; left: 0; right: 0; bottom: 0; height: 55px; cursor: default; }
+.nm-account::before { content: ""; position: absolute; inset: 4px 10px 8px; border-radius: 8px; }
+.nm-account:is(:hover, [aria-expanded="true"])::before { background: rgba(var(--oc-ink-rgb), 0.07); }
+.nm-account:focus-visible::before { outline: 2px solid var(--nm-accent); }
+.nm-avatar {
+  position: absolute; left: 17px; bottom: 17px; width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 600; color: #fff;
+  background: linear-gradient(180deg, #78d8a6, #2b8a7a);
+}
+.nm-account-name {
+  position: absolute; left: 52px; right: 16px; bottom: 21px; font-size: 13px; line-height: 18px;
+  font-weight: 500; color: rgba(var(--oc-ink-rgb), 0.86); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.nm-account:has(.nm-daybreak) .nm-account-name { right: 48px; }
+/* M18: the whole sunrise and its glow are visible, nothing clips them. */
+.nm-daybreak { position: absolute; right: 16px; bottom: 21px; overflow: visible; }
+
+/* NormieAccountView and NormieWorkbench (macOS): a menu just above the account row. Portal out of the sidebar's blur. */
+.nm-account-menu {
+  position: absolute; left: 17px; bottom: 55px; width: 213px; max-height: calc(100% - 70px);
+  overflow: auto; padding: 5px; border: 1px solid rgba(var(--oc-ink-rgb), 0.12); border-radius: 10px;
+  background: var(--oc-glass-menu, rgba(47, 48, 47, 0.94)); backdrop-filter: blur(22px) saturate(1.2);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
+  visibility: hidden; opacity: 0; transform: translateY(4px);
+  transition: opacity 120ms ease, transform 120ms ease, visibility 0s linear 120ms;
+}
+.nm-account-menu[data-open="true"] { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.oc-overlays > .nm-account-menu[data-open="false"] { pointer-events: none; }
+.nm-account-heading {
+  display: flex; align-items: center; gap: 8px; padding: 4px 8px 7px; min-height: 28px;
+  color: var(--oc-fg-2); font-size: 12px;
+}
+.nm-account-heading b { font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.nm-account-heading span { margin-left: auto; text-transform: capitalize; }
+.nm-account-menu button {
+  all: unset; box-sizing: border-box; display: block; width: 100%; padding: 5px 8px; border-radius: 5px;
+  color: var(--oc-fg); cursor: default; line-height: 17px;
+}
+.nm-account-menu button:disabled { color: var(--oc-fg-3); }
+.nm-account-menu button:not(:disabled):is(:hover, :focus-visible) { background: rgba(var(--oc-ink-rgb), 0.12); color: rgb(var(--oc-ink-rgb)); }
+.nm-account-menu hr { border: 0; border-top: 1px solid rgba(var(--oc-ink-rgb), 0.1); margin: 4px 8px; }
+.nm-account-usage .nm-account-heading { justify-content: space-between; padding-bottom: 3px; }
+.nm-account-usage button { width: auto; margin-right: -8px; padding-block: 2px; }
+.nm-account-usage dl { margin: 0; padding: 2px 8px 5px; font-size: 12px; color: var(--oc-fg-2); }
+.nm-account-usage dl div { display: flex; justify-content: space-between; gap: 6px; padding-block: 5px; }
+.nm-account-usage dd { margin: 0; color: var(--oc-fg); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .nm-account-menu { transition: none; }
+}
+
+/* ---------- Composer (board .pg-comp) ---------- */
+.nm-comp-wrap { position: absolute; z-index: 2; }
+/* S3002-04 W5-17: a confirmed model switch's Undo (8 s, Q11), on the composer's top-left as the queued count is on its
+   right; the island's Undo button look (ll.css .oc-lli-undo). */
+.nm-undo {
+  position: absolute; left: 12px; top: -30px; height: 24px; padding: 0 3px 0 10px; border-radius: 12px;
+  display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 600; color: var(--nm-l2);
+  background: rgba(var(--oc-ink-rgb), 0.08); animation: nm-undo-in 200ms ease-out both;
+}
+.nm-undo-b {
+  all: unset; height: 18px; padding: 0 8px; border-radius: 9px; cursor: default; font-variant-numeric: tabular-nums;
+  color: rgba(var(--oc-ink-rgb), 0.92); background: rgba(var(--oc-ink-rgb), 0.07);
+  box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.1);
+}
+.nm-undo-b:hover { background: rgba(var(--oc-ink-rgb), 0.12); }
+.nm-undo-b .oc-lli-left { opacity: 0.55; }
+@keyframes nm-undo-in { from { opacity: 0; transform: translateY(4px); } }
+.nm-queued {
+  position: absolute; right: 12px; top: -26px; height: 20px; padding: 0 9px; border-radius: 10px;
+  display: flex; align-items: center; font-size: 11.5px; font-weight: 600; color: var(--nm-l2);
+  background: rgba(var(--oc-ink-rgb), 0.08); font-variant-numeric: tabular-nums;
+}
+.nm-comp {
+  position: relative; padding: 14px 0 12px; border-radius: 20px; background: var(--oc-glass-comp, rgba(40, 41, 40, 0.92));
+  box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.09), 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+.nm-comp:focus-within { box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.18), 0 8px 22px rgba(0, 0, 0, 0.28); }
+.nm-comp-ta {
+  all: unset; display: block; width: 100%; box-sizing: border-box; padding: 0 16px; margin-bottom: 8px;
+  font-size: 13px; line-height: 20px; color: var(--nm-ink); white-space: pre-wrap; overflow-wrap: anywhere;
+  overflow-y: auto; cursor: text; user-select: text; scrollbar-width: thin;
+}
+.nm-comp-ta::placeholder { color: rgba(var(--oc-ink-rgb), 0.4); }
+.nm-comp-row {
+  display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 14px 0 10px; box-sizing: border-box;
+}
+.nm-fill { flex: 1; }
+.nm-round {
+  all: unset; width: 28px; height: 28px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center;
+  flex: none; color: var(--nm-l2); cursor: default;
+}
+.nm-round:hover { background: rgba(var(--oc-ink-rgb), 0.1); color: var(--nm-ink); }
+.nm-round:focus-visible, .nm-send:focus-visible { outline: 2px solid var(--nm-accent); outline-offset: 1px; }
+.nm-comp-row.two-rows {
+  display: grid; height: 60px; padding-inline: 6px 4px;
+  grid-template: "access model model model" 28px "attach file context send" 28px / 28px minmax(0, 1fr) auto 32px;
+}
+.nm-comp-row.two-rows .nm-fill { display: none; }
+.nm-comp-row.two-rows .nm-access { grid-area: access; }
+.nm-comp-row.two-rows .nm-model { grid-area: model; justify-self: start; max-width: 100%; }
+.nm-comp-row.two-rows .nm-round { grid-area: attach; }
+.nm-comp-row.two-rows .nm-attach { grid-area: file; min-width: 0; justify-self: start; max-width: 100%; }
+.nm-comp-row.two-rows .nm-ring { grid-area: context; }
+.nm-comp-row.two-rows .nm-send { grid-area: send; }
+.nm-picker-anchor { position: absolute; top: 0; height: 0; pointer-events: none; }
+.nm-attach {
+  display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 4px 0 8px; border-radius: 6px;
+  font-size: 12px; color: var(--nm-l2); background: rgba(var(--oc-ink-rgb), 0.07);
+}
+.nm-attach-x { all: unset; width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; cursor: default; }
+.nm-attach-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm-attach > svg, .nm-attach-x { flex: none; }
+.nm-attach-x:hover { background: rgba(var(--oc-ink-rgb), 0.1); }
+.nm-ring { width: 22px; height: 22px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.nm-ring svg { width: 18px; height: 18px; transform: rotate(-90deg); }
+.nm-ring circle { fill: none; stroke-width: 4; }
+.nm-ring-bg { stroke: rgba(var(--oc-ink-rgb), 0.16); }
+.nm-ring-fg { stroke: rgba(var(--oc-ink-rgb), 0.72); stroke-linecap: round; }
+.nm-ring.warn .nm-ring-fg { stroke: #ff9f0a; }
+.nm-send {
+  all: unset; width: 28px; height: 28px; border-radius: 14px; margin-left: 4px; flex: none; display: inline-flex;
+  align-items: center; justify-content: center; color: var(--oc-on-accent); background: var(--oc-accent); cursor: default;
+}
+.nm-send:hover { filter: brightness(1.12); }
+.nm-send:disabled { background: rgba(var(--oc-ink-rgb), 0.12); color: rgba(var(--oc-ink-rgb), 0.45); filter: none; }
+/* Running with an empty draft: Stop, on the same blue (board cmp.isStop; macOS shows Stop while running). */
+.nm-send.stop { background: var(--oc-accent); color: var(--oc-on-accent); }
+
+/* ---------- Inspector ---------- */
+.nm-insp {
+  position: absolute; z-index: 2; overflow: hidden;
+  box-shadow: inset 1px 0 0 var(--nm-hair);
+  transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
+}
+.nm-insp.closed { transform: translateX(calc(100% + 16px)); opacity: 0; pointer-events: none; }
+.nm-insp-sc { position: absolute; inset: 52px 0 0; padding: 4px 16px 16px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.nm-insp-h {
+  display: flex; align-items: center; justify-content: space-between; margin: 16px 0 6px;
+  font-size: 12px; line-height: 16px; font-weight: 700; color: var(--nm-ink);
+}
+.nm-insp-num {
+  font-size: 11px; font-weight: 500; color: rgba(var(--oc-ink-rgb), 0.55); font-variant-numeric: tabular-nums;
+}
+.nm-insp-none { font-size: 12px; line-height: 18px; color: var(--nm-l3); }
+.nm-insp-meta { margin-top: 4px; font-size: 11.5px; color: var(--nm-l3); }
+.nm-chg-sum { display: inline-flex; gap: 6px; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 12px; }
+.nm-insp-f {
+  display: flex; align-items: center; gap: 6px; padding: 3px 0; font-size: 12px; line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.nm-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--oc-mono); font-size: 11.5px; color: var(--nm-ink); direction: ltr; }
+.nm-path-dir { color: var(--nm-l3); }
+.nm-pbar { height: 4px; margin: 2px 0 8px; border-radius: 2px; overflow: hidden; background: rgba(var(--oc-ink-rgb), 0.12); }
+.nm-pbar i { display: block; height: 100%; border-radius: 2px; background: rgba(var(--oc-ink-rgb), 0.72); }
+.nm-pstep { display: flex; align-items: flex-start; gap: 8px; padding: 2px 0; font-size: 12px; line-height: 18px; color: var(--nm-l2); }
+.nm-pdot {
+  flex: none; width: 12px; height: 12px; margin-top: 3px; border-radius: 6px; box-sizing: border-box;
+  border: 1.5px solid rgba(var(--oc-ink-rgb), 0.35); display: flex; align-items: center; justify-content: center; color: #0c2a12;
+}
+.nm-pstep.done { color: var(--nm-l3); }
+.nm-pstep.done .nm-pdot { border-color: var(--nm-green); background: var(--nm-green); }
+.nm-pstep.now { color: var(--nm-ink); }
+.nm-pstep.now .nm-pdot { border-color: var(--nm-accent); background: var(--nm-accent); }
+.nm-agent { display: grid; grid-template-columns: 14px 1fr auto; column-gap: 8px; align-items: center; padding: 3px 0; font-size: 12px; line-height: 18px; }
+.nm-agent-ic { display: flex; align-items: center; justify-content: center; }
+.nm-agent-dot { width: 8px; height: 8px; border-radius: 4px; background: rgba(var(--oc-ink-rgb), 0.3); }
+.nm-agent.done .nm-agent-dot { background: var(--nm-green); }
+.nm-agent.failed .nm-agent-dot { background: var(--nm-red); }
+.nm-agent.waiting .nm-agent-dot { background: var(--nm-yellow); }
+.nm-agent-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--nm-ink); }
+.nm-agent-s { font-size: 11px; color: var(--nm-l2); }
+
+/* Mac (batch 11): the traffic lights take the sidebar's top left, where the board has them; the name goes. */
+:root[data-platform="mac"] .nm-side-brand { visibility: hidden; }

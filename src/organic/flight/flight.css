@@ -1,0 +1,51 @@
+/* Mode stage and flight layer (L5). The stage wrappers never create a stacking context at rest, so lane layers
+   keep competing with the title bar strip exactly as they did before the flight wrapped them. */
+.oc-stage, .oc-stage-organic, .oc-stage-normie { position: absolute; inset: 0; }
+/* The wrappers themselves are never hit-tested: the empty Normie wrapper sat on top of Organic at rest and swallowed
+   every click on the columns (director, 11-27 real-window run s4). Only the mounted view inside takes pointer events. */
+.oc-stage-organic, .oc-stage-normie { pointer-events: none; }
+.oc-stage-organic > *, .oc-stage-normie > * { pointer-events: auto; }
+.oc-stage-organic { transform-origin: 50% 50%; }
+
+/* Flying copies: above everything, never hit-tested. Depth inside: planets 5 (behind LL) / 7 (in front), LL 6. */
+.oc-flight { position: absolute; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+.oc-fl-tok { position: absolute; left: 0; top: 0; transform-origin: 0 0; visibility: hidden; will-change: transform; }
+.oc-fl-tok > * { display: block; }
+.oc-fl-ll {
+  position: absolute; left: 0; top: 0; z-index: 6; width: 42px; height: 42px; border-radius: 50%; transform-origin: 0 0;
+  display: flex; align-items: center; justify-content: center; font-weight: 600; color: #fff; visibility: hidden;
+  will-change: transform;
+}
+/* L2 .oc-ll-badge, on the same 42 px disc. */
+.oc-fl-ll-badge {
+  position: absolute; right: -3px; top: -3px; min-width: 15px; height: 15px; padding: 0 4px; box-sizing: border-box;
+  border-radius: 8px; display: flex; align-items: center; justify-content: center; opacity: 0;
+  font: 700 9.5px/1 var(--oc-font); color: #fff; background: var(--oc-red, #ff453a); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+/* Sidebar avatar look (macOS NormieAvatarView gradient) and Dock LL look (L2 .oc-ll-disc, macOS SunHoverParameters
+   rgb(50,111,94)), cross-faded. */
+.oc-fl-ll-side, .oc-fl-ll-dock { position: absolute; inset: 0; border-radius: 50%; }
+.oc-fl-ll-side { background: linear-gradient(180deg, #78d8a6, #2b8a7a); }
+.oc-fl-ll-dock {
+  background: rgb(50, 111, 94); opacity: 0;
+  box-shadow: inset 0 0 0 0.5px rgba(var(--oc-ink-rgb), 0.3), 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+.oc-fl-ll-t { position: relative; line-height: 1; }
+/* Composer glass (macOS ModeFlight composerTrip). Same material as the Normie composer; below the planets. */
+.oc-fl-comp {
+  position: absolute; left: 0; top: 0; z-index: 4; overflow: hidden; visibility: hidden; border-radius: 20px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28); will-change: transform;
+}
+.oc-fl-comp > span { position: absolute; inset: 0; border-radius: inherit; }
+.oc-fl-comp-n { background: var(--oc-glass-comp, rgba(40, 41, 40, 0.92)); box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.09); }
+.oc-fl-comp-o { opacity: 0; }
+.oc-fl-comp-c { overflow: hidden; }
+/* The destination bar's content (copy of L1's .oc-bar-full) at the bar's size, on the shape's bottom edge. */
+.oc-fl-comp > .oc-fl-comp-b { inset: auto; left: 0; bottom: 0; border-radius: 0; opacity: 0; }
+.oc-flight-catch { position: absolute; inset: 0; z-index: 59; }
+
+.oc-overlays > .oc-orb-swap-flight {
+  position: absolute; top: 0; left: 0; width: 56px; height: 56px;
+  pointer-events: none; transform-origin: 0 0; will-change: transform;
+}
+.oc-orb-swap-seed { position: absolute; inset: 0; }

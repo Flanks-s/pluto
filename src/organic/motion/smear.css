@@ -1,0 +1,17 @@
+/* The motion blur engine's CSS (motion/smear.ts): while a mover carries .oc-smearing, its ink reads the mover's
+   gaussian from --oc-smear (half a step back) or, inside a solid that is already drawn back by its stretch,
+   --oc-smear-in (no offset). Nothing here applies at rest. */
+.oc-smear-defs { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.oc-smearing[data-smear="ink"], .oc-smearing [data-smear="ink"] { filter: var(--oc-smear); }
+[data-smear="solid"] .oc-smearing[data-smear="ink"], [data-smear="solid"] .oc-smearing [data-smear="ink"],
+.oc-smearing[data-smear="solid"] [data-smear="ink"] { filter: var(--oc-smear-in); }
+/* Only the outermost ink of a mover draws the smear (a nested one would blur twice). */
+.oc-smearing [data-smear="ink"] [data-smear="ink"], .oc-smearing[data-smear="ink"] [data-smear="ink"] { filter: none; }
+.oc-smearing [data-smear="none"] { filter: none; scale: none; translate: none; }
+/* S0201-05: while it smears, an ink element and a stretching solid are compositor layers: the filter's length and the
+   stretch then change in the compositor, nothing under them is painted or rastered again (the 9th repainted every ink
+   element and solid of a moving body in every frame the step changed). Only during a motion: at rest nothing is set. */
+.oc-smearing[data-smear="ink"], .oc-smearing [data-smear="ink"] { will-change: filter; }
+.oc-smearing [data-smear="ink"] [data-smear="ink"], .oc-smearing[data-smear="ink"] [data-smear="ink"] { will-change: auto; }
+.oc-smearing [data-smear="solid"]:not([data-smear-own]) { will-change: transform; }
+.oc-smearing [data-smear="none"] { will-change: auto; }

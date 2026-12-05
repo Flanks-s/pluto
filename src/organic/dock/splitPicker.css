@@ -1,0 +1,59 @@
+/* Constellation-style lift, using DockNode's .26 / .86 hover spring sampled over 360 ms. */
+@property --oc-split-alpha {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+.oc-organic {
+  --oc-split-lift: 360ms linear(0, .23, .566, .801, .927, .982, 1.001, 1.005, 1.004, 1.002, 1);
+}
+
+.oc-organic :is(.oc-dock-orb, .oc-head-planet, .l4n-planet) {
+  transition: translate var(--oc-split-lift);
+}
+
+/* S0201-02 (W7-01): the picking state is :root[data-oc-split-picking] (SplitPicker.tsx), never a :has() on Organic or the
+   overlay root: a :has() there re-matched on every node a column switch inserted and restyled the whole tree each frame. */
+:root[data-oc-split-picking] .oc-organic [data-split-option] { translate: 0 -6px; }
+.oc-organic :is(.oc-dock-orb, .oc-head-planet, .l4n-planet) > *,
+.oc-overlays > .oc-ll .oc-ll-disc {
+  /* Mode flights and orb takeovers still write opacity atomically. */
+  opacity: var(--oc-split-alpha);
+  transition: --oc-split-alpha 160ms ease;
+}
+:root[data-oc-split-picking] .oc-organic :is(.oc-dock-orb, .oc-head-planet, .l4n-planet):not([data-split-option]) > *,
+:root[data-oc-split-picking] .oc-overlays > .oc-ll .oc-ll-disc {
+  --oc-split-alpha: .36;
+}
+
+.oc-organic :is(.oc-dock-orb, .oc-head-planet, .l4n-planet) .oc-orb::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 0 1px rgb(110 173 255 / .50), 0 0 12px rgb(60 146 255 / .36);
+  opacity: 0; transition: opacity 160ms ease;
+}
+:root[data-oc-split-picking] .oc-organic [data-split-option] .oc-orb::before { opacity: 1; }
+
+.oc-overlays > .oc-split-hint {
+  left: 50%; transform: translate(-50%, -100%) translateY(4px);
+  padding: 6px 14px; border-radius: 999px; color: var(--oc-fg);
+  font: 500 12px/16px var(--oc-font);
+  text-align: center; transition-property: opacity, transform;
+  z-index: 45;
+}
+.oc-overlays > .oc-split-hint.on { transform: translate(-50%, -100%); }
+/* Hidden once faded, as every .oc-dock-tip (dock.css): its transition lists opacity and transform, so add visibility. */
+.oc-overlays > .oc-split-hint:not(.on) { transition: opacity 0.09s ease, transform 0.09s ease, visibility 0s linear 0.09s; }
+
+.oc-overlays > .oc-split-choices {
+  position: absolute; inset: 0; z-index: 46;
+  outline: none; cursor: default;
+}
+.oc-split-choices[data-hot] { cursor: pointer; }
+.oc-split-announcement {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-organic { --oc-split-lift: 0ms; }
+}

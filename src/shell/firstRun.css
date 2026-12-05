@@ -1,0 +1,211 @@
+/* S0402-08 (first run). The card is the island glass (base.css --oc-glass-island, edge, depth) over a dimmed window;
+   it lives at the window's root, outside the stage (ARCHITECTURE rule 6: no backdrop root in between). The dim keeps
+   the window draggable; the card and its button do not drag. */
+.oc-firstrun {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--oc-titlebar-h) + 12px) 24px 24px;
+  background: rgba(var(--oc-shade-rgb), 0.42);
+  -webkit-app-region: drag;
+  animation: oc-firstrun-in 220ms ease-out both;
+}
+
+.oc-firstrun-card {
+  width: min(400px, 100%);
+  padding: 22px 24px 18px;
+  border-radius: 18px;
+  background: var(--oc-glass-island);
+  box-shadow: var(--oc-island-edge), var(--oc-island-depth);
+  backdrop-filter: blur(24px) saturate(1.4);
+  color: var(--oc-fg);
+  text-align: center;
+  -webkit-app-region: no-drag;
+}
+
+.oc-firstrun-card h1 {
+  margin: 0 0 6px;
+  font: 600 17px/22px var(--oc-font-display);
+}
+
+.oc-firstrun-card p {
+  margin: 0 0 16px;
+  font: 13px/19px var(--oc-font);
+  color: var(--oc-fg-2);
+}
+
+.oc-firstrun-card button {
+  border: 0;
+  border-radius: 8px;
+  min-height: 28px;
+  padding: 0 14px;
+  font: 13px/1 var(--oc-font);
+  color: var(--oc-fg);
+  background: rgba(var(--oc-ink-rgb), 0.1);
+}
+
+.oc-firstrun-card button:hover { background: rgba(var(--oc-ink-rgb), 0.16); }
+.oc-firstrun-card button:active { background: rgba(var(--oc-ink-rgb), 0.2); }
+
+/* "Starting": a capsule in the middle of the window, shown after a short delay so a quick start shows nothing. */
+.oc-firstrun-starting {
+  position: absolute;
+  z-index: 80;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 14px 0 12px;
+  border-radius: 16px;
+  background: var(--oc-glass-island);
+  box-shadow: var(--oc-island-edge), var(--oc-island-depth);
+  backdrop-filter: blur(18px) saturate(1.2);
+  color: var(--oc-fg-2);
+  font: 13px/16px var(--oc-font);
+  pointer-events: none;
+  animation: oc-firstrun-in 220ms ease-out 600ms both;
+}
+
+/* S0402 onboarding: the dist edition's welcome guide (src/shell/Welcome.tsx). The first-run card, wider, with two
+   numbered steps; over the Settings overlay too (z 800) when it is opened again from Settings › About. In a small
+   window its body scrolls. The fade-in keeps no fill once it ends: a dim whose opacity animation stays in effect
+   (fill both) was a backdrop root for the card, which then drew no blur (headless Edge 12-05, the guide shown at
+   load). */
+.oc-welcome { z-index: 900; animation-fill-mode: backwards; }
+
+.oc-welcome .oc-firstrun-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(480px, 100%);
+  max-height: 100%;
+  padding: 22px 26px 18px;
+}
+
+.oc-welcome-body {
+  align-self: stretch;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.oc-welcome .oc-welcome-lead { margin-bottom: 14px; }
+
+.oc-welcome-steps {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  counter-reset: oc-welcome;
+  text-align: left;
+}
+
+.oc-welcome-steps > li {
+  position: relative;
+  padding: 12px 0 2px 30px;
+  border-top: .5px solid rgba(var(--oc-ink-rgb), 0.14);
+  counter-increment: oc-welcome;
+}
+
+.oc-welcome-steps > li::before {
+  content: counter(oc-welcome);
+  position: absolute;
+  left: 0;
+  top: 12px;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: rgba(var(--oc-ink-rgb), 0.12);
+  font: 600 12px/20px var(--oc-font);
+  text-align: center;
+  color: var(--oc-fg);
+}
+
+.oc-welcome-steps h2 {
+  margin: 0 0 3px;
+  font: 600 13px/20px var(--oc-font);
+}
+
+.oc-welcome-steps p {
+  margin: 0 0 8px;
+  font: 12px/17px var(--oc-font);
+}
+
+.oc-welcome-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  color: var(--oc-fg) !important;
+}
+
+.oc-welcome-status i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+  background: #f0a43a;
+}
+
+.oc-welcome-status[data-status="ok"] i { background: var(--oc-ok); }
+.oc-welcome-status button { margin-left: auto; min-height: 24px; padding: 0 11px; font-size: 12px; }
+
+.oc-welcome-reqs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.oc-welcome-reqs li {
+  margin: 0 0 8px;
+  padding: 8px 10px 2px;
+  border-radius: 10px;
+  background: rgba(var(--oc-ink-rgb), 0.06);
+}
+
+.oc-welcome-req {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font: 600 12px/17px var(--oc-font);
+}
+
+.oc-welcome-req span {
+  flex: none;
+  font-weight: 500;
+  color: var(--oc-fg-2);
+}
+
+.oc-welcome-req span[data-on="true"] { color: var(--oc-ok); }
+.oc-welcome-reqs p { margin: 2px 0 6px; }
+.oc-welcome-reqs .oc-welcome-where { color: var(--oc-fg-3); }
+/* Quoted UI names and Settings paths stay on one line (Welcome.tsx, Unbroken). */
+.oc-welcome .oc-welcome-keep { white-space: nowrap; }
+
+.oc-welcome .oc-welcome-again {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--oc-fg-3);
+}
+
+.oc-welcome .oc-welcome-done {
+  min-width: 96px;
+  color: var(--oc-on-accent);
+  background: var(--oc-accent);
+}
+
+.oc-welcome .oc-welcome-done:hover { background: var(--oc-accent); filter: brightness(1.08); }
+.oc-welcome .oc-welcome-done:active { background: var(--oc-accent); filter: brightness(0.94); }
+
+@keyframes oc-firstrun-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-firstrun, .oc-firstrun-starting { animation-duration: 1ms; }
+}

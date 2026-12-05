@@ -1,0 +1,71 @@
+.oc-citation {
+  position: relative;
+  margin-inline: 0.24em 0.1em;
+  vertical-align: 0.42em;
+  font-size: 0.68em;
+  line-height: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.oc-citation a, .oc-citation > span {
+  padding: 0.08em 0.37em;
+  border-radius: 0.4em;
+  background: rgb(var(--oc-ink-ch) / 0.09);
+  color: inherit;
+  text-decoration: none;
+}
+.oc-citation a { color: var(--oc-link, #aaccff); }
+.oc-citation a:is(:hover, :focus-visible) { background: rgba(var(--oc-accent-soft-rgb, 134, 181, 255), 0.2); outline-offset: 2px; }
+.oc-citation-tip {
+  position: fixed;
+  z-index: 10000;
+  width: min(288px, calc(100vw - 24px));
+  max-height: 132px;
+  padding: 8px 11px;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid rgb(var(--oc-ink-ch) / 0.12);
+  border-radius: 8px;
+  background: var(--oc-glass-tip, #20232a);
+  box-shadow: 0 5px 16px rgb(0 0 0 / 0.32);
+  color: #edf1fa;
+  font: 500 12px/17px var(--oc-font, system-ui);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.oc-directive-chip {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 6px;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: 23px;
+  padding: 2px 8px;
+  border: 1px solid var(--tr-line, rgb(var(--oc-ink-ch) / 0.09));
+  border-radius: 7px;
+  background: var(--tr-panel, rgb(0 0 0 / 0.24));
+  color: var(--tr-fg, var(--oc-fg));
+  font: 500 12px/16px var(--oc-font, system-ui);
+  letter-spacing: normal;
+  text-align: left;
+}
+.oc-directive-ic { display: grid; flex: none; color: var(--tr-fg-2, rgb(var(--oc-ink-ch) / 0.62)); }
+.oc-directive-ic.ok { color: var(--tr-green, var(--oc-green)); }
+.oc-directive-ic.failed { color: var(--tr-red, var(--oc-red)); }
+.oc-directive-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-directive-results { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.oc-directive-details {
+  color: var(--tr-fg-2, rgb(var(--oc-ink-ch) / 0.64));
+  font: 500 12px/18px var(--oc-font, system-ui);
+  letter-spacing: normal;
+  text-align: left;
+  white-space: normal;
+}
+.oc-directive-details > summary { width: fit-content; cursor: pointer; }
+.oc-directive-details :is(ul, ol) { margin: 3px 0 0; padding-inline-start: 18px; overflow-wrap: anywhere; }
+
+.oc-md-directive { display: flex; }
+.oc-md .oc-md-directive + .oc-md-directive { margin-top: 4px; }

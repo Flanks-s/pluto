@@ -1,0 +1,683 @@
+/* R10 orb detail (L3): PanelsOrbital02's stylesheets (orrery.css, panels.css, panels02.css), the rules that board
+   uses, scoped under .oc-od. Values are the board's. The frame loop (engine.ts) writes every place and size; these
+   rules are looks and content transitions only. --k multiplies durations (1 at 1x, 4 at a quarter speed); --id is the
+   conversation's colour; --pane-d the delay before a pane blurs in. Ours, not the board's, is marked "ours". */
+
+/* orrery.css .oy tokens */
+.oc-od {
+  position: absolute; inset: 0; z-index: 30; cursor: default; color: rgba(var(--oc-ink-rgb), .85);
+  font-family: var(--oc-font, -apple-system, BlinkMacSystemFont, system-ui, sans-serif); --ink: rgba(var(--oc-ink-rgb), .92);
+  --l2: rgba(var(--oc-ink-rgb), .55); --l3: rgba(var(--oc-ink-rgb), .35); --hair: rgba(var(--oc-ink-rgb), .1); --accent: var(--oc-accent);
+  --green: #4ae672; --orange: #ff9f0a; --red: #ff453a; --yellow: #ffd60a;
+  --mono: var(--oc-mono, ui-monospace, Menlo, monospace); --spring: cubic-bezier(.22,1,.36,1);
+  --snap: cubic-bezier(.3,1.25,.4,1); --soft: cubic-bezier(.3,0,.15,1); --k: 1; --id: #bdb7b0; --pane-d: 40ms; }
+/* Ours: on its way home nothing here takes the pointer (the app under it does). */
+.oc-overlays > .oc-od.closing { pointer-events: none; }
+.oc-od-stage { position: absolute; top: 0; }
+.oc-od button { font: inherit; }
+
+/* orrery.css: glass, orbs, words, buttons, diffs */
+.oc-od .oy-glass {
+  background: var(--oc-glass-island);
+  box-shadow: var(--oc-island-edge), var(--oc-island-depth);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
+.oc-od .oy-orb { position: absolute; border-radius: 50%; overflow: visible; display: block; }
+.oc-od .oy-orb .ball {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: rgba(70,72,70,.7);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.3), inset 0 1px 1px rgba(255,255,255,.2), 0 6px 16px rgba(0,0,0,.35); }
+.oc-od .oy-chev { color: var(--l2); font-weight: 500; margin-left: auto; }
+.oc-od .oy-ly { font-size: 20px; line-height: 25px; font-weight: 700; letter-spacing: -.2px; }
+.oc-od .oy-note { font-size: 11px; line-height: 14px; font-weight: 500; color: rgba(var(--oc-ink-rgb), .45); }
+.oc-od .plus { color: var(--green); }
+.oc-od .minus { color: #ff7a70; }
+.oc-od .oy-diffa { display: block; color: #b6f5c6; background: rgba(74,230,114,.13); }
+.oc-od .oy-diffr { display: block; color: #ffc4bf; background: rgba(255,69,58,.13); }
+.oc-od .oy-btn {
+  all: unset; cursor: default; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 4px 12px; border-radius: 13px; font-size: 12px; line-height: 18px; font-weight: 600; color: var(--ink);
+  background: rgba(var(--oc-ink-rgb), .13); }
+.oc-od .oy-btn:hover { background: rgba(var(--oc-ink-rgb), .2); }
+.oc-od .oy-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Ours: a button with nothing to do now (Stop when the run is not running, Compact under 10 %). */
+.oc-od .oy-btn:disabled { opacity: .4; }
+.oc-od .oy-btn:disabled:hover { background: rgba(var(--oc-ink-rgb), .13); }
+
+/* panels.css: small shared things */
+.oc-od .pn-catch {
+  all: unset; position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 9; display: none;
+  cursor: default; }
+.oc-od .pn-catch.on { display: block; pointer-events: auto; }
+.oc-od .pn-cap {
+  all: unset; position: absolute; top: 0; left: 50%; height: 32px; transform: translateX(-50%); box-sizing: border-box;
+  padding: 0 12px; display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; font-weight: 600;
+  color: var(--ink); cursor: default;
+  transition: opacity calc(110ms * var(--k)) ease, filter calc(110ms * var(--k)) ease; }
+.oc-od .pn-cap.ic-out { opacity: 0; filter: blur(8px); pointer-events: none; }
+.oc-od .pn-orb {
+  left: 0; top: 0; width: 150px; height: 150px; transform-origin: 0 0; z-index: 16; pointer-events: none; }
+.oc-od .pn-ico { flex: none; width: 13px; height: 13px; }
+.oc-od .pn-grow { flex: 1; min-width: 0; }
+.oc-od .pn-trunc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oc-od .pn-iconbtn {
+  all: unset; flex: none; width: 26px; height: 26px; border-radius: 13px; display: inline-flex; align-items: center;
+  justify-content: center; color: var(--ink); background: rgba(var(--oc-ink-rgb), .1); cursor: default; }
+.oc-od .pn-iconbtn:hover { background: rgba(var(--oc-ink-rgb), .18); }
+.oc-od .pn-iconbtn:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.oc-od .oy-dctx { display: block; color: rgba(var(--oc-ink-rgb), .62); }
+.oc-od .pn-live {
+  display: inline-block; width: 6px; height: 6px; border-radius: 3px; background: var(--green); flex: none;
+  animation: oc-od-pulse calc(1.8s * var(--k)) ease-in-out infinite; }
+@keyframes oc-od-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* panels.css: drawings of images, PDFs and artifacts (blocks in percent) */
+.oc-od .pn-draw {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; overflow: hidden;
+  border-radius: inherit; }
+.oc-od .pn-draw i { position: absolute; display: block; border-radius: 1.5px; }
+.oc-od .d-side { background: var(--oc-glass-od-side, #232423); }
+.oc-od .d-side i:nth-child(1) { left: 0; top: 0; width: 30%; height: 100%; border-radius: 0; background: var(--oc-glass-od-side-2, #303130); }
+.oc-od .d-side i:nth-child(2) {
+  left: 2.5%; top: 11%; width: 25%; height: 9%; border-radius: 3px; background: rgba(var(--oc-ink-rgb), .14); }
+.oc-od .d-side i:nth-child(3), .oc-od .d-side i:nth-child(4), .oc-od .d-side i:nth-child(5),
+.oc-od .d-side i:nth-child(6) {
+  left: 5%; width: 19%; height: 3%; background: rgba(var(--oc-ink-rgb), .42); }
+.oc-od .d-side i:nth-child(3) { top: 14%; }
+.oc-od .d-side i:nth-child(4) { top: 27%; }
+.oc-od .d-side i:nth-child(5) { top: 40%; }
+.oc-od .d-side i:nth-child(6) { top: 53%; }
+.oc-od .d-side i:nth-child(7) { left: 38%; top: 14%; width: 46%; height: 4%; background: rgba(var(--oc-ink-rgb), .55); }
+.oc-od .d-side i:nth-child(8) {
+  left: 38%; top: 28%; width: 54%; height: 44%; border-radius: 4px; background: rgba(93,180,240,.3); }
+.oc-od .d-tight i:nth-child(4) { top: 22%; }
+.oc-od .d-tight i:nth-child(5) { top: 30%; }
+.oc-od .d-tight i:nth-child(6) { top: 38%; }
+.oc-od .d-tight i:nth-child(2) { top: 11.5%; height: 8%; }
+.oc-od .d-narrow i:nth-child(1) { width: 52%; }
+.oc-od .d-narrow i:nth-child(2) { width: 47%; }
+.oc-od .d-narrow i:nth-child(3), .oc-od .d-narrow i:nth-child(4), .oc-od .d-narrow i:nth-child(5),
+.oc-od .d-narrow i:nth-child(6) {
+  width: 38%; }
+.oc-od .d-narrow i:nth-child(7) { left: 58%; width: 34%; }
+.oc-od .d-narrow i:nth-child(8) { left: 58%; width: 36%; }
+.oc-od .d-capsule i:nth-child(8) {
+  left: 2.5%; top: 80%; width: 25%; height: 12%; border-radius: 40px; background: rgba(66,178,146,.7); }
+.oc-od .d-capsule i:nth-child(7) { left: 38%; top: 30%; width: 40%; height: 4%; }
+.oc-od .d-bars { background: #1e4f73; }
+.oc-od .d-bars i { bottom: 12%; width: 9%; border-radius: 2px 2px 0 0; background: rgba(var(--oc-ink-rgb), .34); }
+.oc-od .d-bars i:nth-child(1) { left: 9%; height: 70%; }
+.oc-od .d-bars i:nth-child(2) { left: 21%; height: 64%; }
+.oc-od .d-bars i:nth-child(3) { left: 33%; height: 58%; }
+.oc-od .d-bars i:nth-child(4) { left: 45%; height: 50%; }
+.oc-od .d-bars i:nth-child(5) { left: 57%; height: 44%; }
+.oc-od .d-bars i:nth-child(6) { left: 69%; height: 40%; }
+.oc-od .d-bars i:nth-child(7) { left: 81%; height: 38%; background: #fff; }
+.oc-od .d-bars i:nth-child(8) { display: none; }
+.oc-od .d-flow { background: #33486b; }
+.oc-od .d-flow i { height: 18%; width: 18%; top: 41%; border-radius: 4px; background: rgba(217,238,252,.4); }
+.oc-od .d-flow i:nth-child(1) { left: 6%; }
+.oc-od .d-flow i:nth-child(2) { left: 30%; }
+.oc-od .d-flow i:nth-child(3) { left: 54%; }
+.oc-od .d-flow i:nth-child(4) { left: 78%; width: 16%; background: #d9eefc; }
+.oc-od .d-flow i:nth-child(5) { left: 24%; width: 6%; height: 1.5%; top: 49.25%; border-radius: 0; }
+.oc-od .d-flow i:nth-child(6) { left: 48%; width: 6%; height: 1.5%; top: 49.25%; border-radius: 0; }
+.oc-od .d-flow i:nth-child(7) { left: 72%; width: 6%; height: 1.5%; top: 49.25%; border-radius: 0; }
+.oc-od .d-flow i:nth-child(8) { display: none; }
+
+/* panels.css IslandCustomize: the name typed in place, Archived / Undo, the pinned orb */
+.oc-od .ic-dock { left: 0; top: 0; z-index: 19; color: var(--id); display: none; pointer-events: none; }
+.oc-od .ic-meas {
+  position: absolute; left: 0; top: -40px; visibility: hidden; white-space: pre; font-size: 13px; font-weight: 600; }
+.oc-od .ic-mark { flex: none; color: var(--id); transition: color calc(240ms * var(--k)) ease; }
+/* The capsule's row is the board's (panels.css .pn-cap / .ic-name / .ic-chev; W6-11, main 12-01): the mark at its own
+   width, the name at its own width (flex: none; the engine narrows it only at CAP_MAX, then it ends in an ellipsis),
+   and the pencil in the chevron's slot (W2-17 put the pencil where › was). The capsule's width is the board's
+   CAP.w + w - meas0 (engine.ts measure): 188 px for 'Sidebar density pass'. */
+.oc-od .ic-name {
+  all: unset; flex: none; min-width: 0; display: block; box-sizing: content-box; height: 18px; line-height: 18px; font-size: 13px;
+  font-weight: 600; color: var(--ink); caret-color: var(--id); pointer-events: none; border-radius: 5px;
+  transition: background-color calc(120ms * var(--k)) ease, box-shadow calc(120ms * var(--k)) ease; }
+.oc-od .ic-name:not(:focus) { text-overflow: ellipsis; }
+.oc-od.pn-open .ic-name { pointer-events: auto; cursor: text; }
+.oc-od.pn-open .ic-name:hover { background-color: rgba(var(--oc-ink-rgb), .08); box-shadow: 0 0 0 4px rgba(var(--oc-ink-rgb), .08); }
+.oc-od .ic-name:focus { background-color: rgba(var(--oc-ink-rgb), .12); box-shadow: 0 0 0 4px rgba(var(--oc-ink-rgb), .12); }
+.oc-od .ic-rename {
+  /* The board's .ic-chev slot: 16 x 24, at the row's end, its glyph on the right. Like the chevron it gives way when
+     the row is tight (the board's 188 px capsule leaves it about 5 px) and the glyph keeps its place at the end. */
+  all: unset; flex: 0 1 16px; min-width: 0; margin-left: auto; height: 24px; display: flex; align-items: center;
+  justify-content: flex-end; position: relative; color: var(--l2); cursor: default; }
+/* The glyph at the chevron's size (› at 13 px is about 6 x 9; the pencil's ink at 11 px is about 8 x 8), 3 px into the
+   padding where the board's chevron ends, so the name keeps the board's gap (about 6 px) before it. */
+.oc-od .ic-rename .pn-ico { position: relative; z-index: 1; width: 11px; height: 11px; margin-right: -3px; }
+/* The hit area: the gap after the name, the slot and some of the padding. The hover and focus plate: 18 x 22 round
+   the glyph, so it stays off the name's last letter. */
+.oc-od .ic-rename::before { content: ""; position: absolute; left: -6px; right: -9px; top: -4px; bottom: -4px; }
+.oc-od .ic-rename::after {
+  content: ""; position: absolute; right: -6.5px; top: 1px; width: 18px; height: 22px; border-radius: 7px; }
+.oc-od .ic-rename:disabled { pointer-events: none; }
+.oc-od .ic-rename:hover { color: var(--ink); }
+.oc-od .ic-rename:hover::after { background: rgba(var(--oc-ink-rgb), .1); }
+.oc-od .ic-rename:focus-visible::after { outline: 2px solid var(--accent); }
+.oc-od .po-title.ic-menu-open { z-index: 18; }
+.oc-od .ic-edit-menu {
+  position: absolute; top: calc(100% + 6px); right: 6px; width: 152px; box-sizing: border-box;
+  padding: 4px; border-radius: 14px; pointer-events: auto; -webkit-app-region: no-drag;
+}
+.oc-od .ic-edit-menu button {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; width: 100%; min-height: 28px;
+  padding: 5px 8px; gap: 8px; border-radius: 9px; font: 600 12px/18px var(--oc-font, system-ui);
+  color: var(--ink); cursor: default;
+}
+.oc-od .ic-edit-menu button span { flex: 1; }
+.oc-od .ic-edit-menu button .pn-ico { color: var(--l2); }
+.oc-od .ic-edit-menu button:enabled:hover, .oc-od .ic-edit-menu button:focus-visible { background: rgba(var(--oc-ink-rgb), .13); }
+.oc-od .ic-edit-menu button:disabled { color: var(--l2); }
+.oc-od .ic-edit-menu small { display: block; white-space: normal; color: var(--l2); font-size: 11px; line-height: 14px; }
+.oc-od .ic-capbtn { all: unset; position: absolute; left: 0; top: 0; width: 100%; height: 32px; cursor: default; }
+.oc-od.pn-open .ic-capbtn, .oc-od.ic-archived .ic-capbtn { display: none; }
+.oc-od .ic-arch {
+  position: absolute; top: 0; left: 50%; width: 150px; height: 32px; margin-left: -75px; display: flex;
+  align-items: center; justify-content: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--l2);
+  opacity: 0; filter: blur(8px); pointer-events: none;
+  transition: opacity calc(110ms * var(--k)) ease, filter calc(110ms * var(--k)) ease; }
+.oc-od.ic-archived .ic-arch { opacity: 1; filter: none; pointer-events: auto; transition-delay: calc(90ms * var(--k)); }
+.oc-od .ic-undo {
+  all: unset; color: var(--ink); cursor: default; padding: 2px 6px; margin: 0 -6px; border-radius: 8px; }
+.oc-od .ic-undo:hover { background: rgba(var(--oc-ink-rgb), .12); }
+.oc-od .ic-undo:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+
+/* panels.css PanelsClassic bits the board's panes reuse */
+.oc-od .pc-dir { font-weight: 400; color: var(--l3); }
+.oc-od .pc-small { padding: 3px 10px; font-size: 11.5px; line-height: 16px; }
+.oc-od .pc-ftt { font-size: 13px; line-height: 17px; font-weight: 600; color: var(--ink); }
+.oc-od .pc-ftm { font-size: 11px; line-height: 14px; font-weight: 500; color: var(--l2); }
+
+/* panels.css PanelsOrbital: the goo glass, the island, chips, panes */
+.oc-od .po-defs { position: absolute; width: 0; height: 0; }
+.oc-od .po-goo {
+  position: absolute; left: 0; top: 0; width: 600px; height: 100%; z-index: 10; pointer-events: none; opacity: 0;
+  filter: url(#oc-od-goo) drop-shadow(0 0 .6px rgba(var(--oc-ink-rgb), .45)) drop-shadow(0 10px 20px rgba(0,0,0,.34)); }
+.oc-od .po-gs { position: absolute; left: 0; top: 0; background: var(--oc-glass-od-gs, #353735); }
+.oc-od .po-real {
+  position: absolute; z-index: 11; left: 217px; top: 104px; width: 188px; height: 32px; border-radius: 16px;
+  pointer-events: none; }
+.oc-od .po-title {
+  all: unset; position: absolute; left: 0; top: 0; z-index: 15; width: 188px; height: 32px; box-sizing: border-box;
+  padding: 0 12px; display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; font-weight: 600;
+  color: var(--ink); cursor: default; border-radius: 16px; }
+.oc-od .po-amb {
+  position: absolute; z-index: 6; left: 30px; top: 250px; width: 560px; height: 480px; border-radius: 50%; opacity: 0;
+  filter: blur(70px); pointer-events: none;
+  transition: background-color calc(600ms * var(--k)) ease, opacity calc(600ms * var(--k)) ease; }
+.oc-od .po-amb.on { opacity: .7; }
+.oc-od .po-chip {
+  all: unset; position: absolute; left: 0; top: 0; z-index: 13; height: 28px; box-sizing: border-box; display: flex;
+  align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; font-size: 11.5px;
+  line-height: 14px; font-weight: 600; color: var(--ink); cursor: default; border-radius: 14px; pointer-events: none; }
+.oc-od .po-chip:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.oc-od .po-chip.tuck { pointer-events: auto; }
+.oc-od .po-chipin {
+  display: flex; align-items: center; gap: 5px; opacity: 0; filter: blur(6px); transform: scale(.96);
+  transition: opacity calc(90ms * var(--k)) ease,
+    filter calc(90ms * var(--k)) ease, transform calc(90ms * var(--k)) ease; }
+.oc-od .po-chip.tuck .po-chipin {
+  opacity: 1; filter: none; transform: none;
+  transition: opacity calc(120ms * var(--k)) ease calc(var(--d, 0ms) * var(--k)),
+    filter calc(120ms * var(--k)) ease calc(var(--d, 0ms) * var(--k)),
+    transform calc(120ms * var(--k)) ease calc(var(--d, 0ms) * var(--k)); }
+.oc-od .po-lb { display: flex; align-items: center; gap: 5px; overflow: hidden; }
+.oc-od .po-cnt { color: var(--l2); font-weight: 500; font-variant-numeric: tabular-nums; }
+.oc-od .po-chip.tuck { justify-content: flex-start; padding-left: 6.5px; }
+.oc-od .po-chip.tuck .po-lb {
+  width: 0; opacity: 0; filter: blur(6px);
+  transition: opacity calc(100ms * var(--k)) ease, filter calc(100ms * var(--k)) ease; }
+.oc-od .po-chip.tuck.hot .po-lb { width: auto; opacity: 1; filter: none; }
+.oc-od .po-chip.pq-lab .po-cnt { display: none; }
+.oc-od .po-clip { position: absolute; left: 0; top: 0; width: 600px; height: 100%; z-index: 12; pointer-events: none; }
+.oc-od .po-pane {
+  position: absolute; left: 66px; top: 264px; width: 491px; box-sizing: border-box; opacity: 0; filter: blur(8px);
+  max-height: var(--pane-max); overflow: auto; scrollbar-width: thin; overscroll-behavior: contain;
+  transform: scale(.985); transform-origin: 50% 0; visibility: hidden; pointer-events: none;
+  transition: opacity calc(90ms * var(--k)) ease,
+    filter calc(90ms * var(--k)) ease, transform calc(90ms * var(--k)) ease,
+    visibility 0s linear calc(90ms * var(--k)); }
+.oc-od .po-pane.on {
+  opacity: 1; filter: none; transform: none; visibility: visible; pointer-events: auto;
+  transition: opacity calc(130ms * var(--k)) ease calc(var(--pane-d) * var(--k)),
+    filter calc(130ms * var(--k)) ease calc(var(--pane-d) * var(--k)),
+    transform calc(130ms * var(--k)) ease calc(var(--pane-d) * var(--k)), visibility 0s; }
+
+/* The planet itself, as Overview: its face */
+.oc-od .po-pct {
+  position: absolute; left: 0; right: 0; bottom: 17%; z-index: 3; text-align: center; font-size: 30px;
+  line-height: 34px; font-weight: 700; letter-spacing: -.6px; color: var(--ink); font-variant-numeric: tabular-nums;
+  opacity: 0; white-space: nowrap; text-shadow: 0 1px 8px rgba(0,0,0,.55), 0 0 2px rgba(0,0,0,.4); }
+.oc-od .po-pctl {
+  position: absolute; left: 0; right: 0; bottom: 8%; z-index: 3; text-align: center; font-size: 10px; line-height: 12px;
+  font-weight: 600; color: var(--l2); opacity: 0; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.oc-od .po-pct::before {
+  content: ""; display: inline-block; width: var(--swd, 0px); height: var(--swd, 0px);
+  margin-right: calc(var(--swd, 0px) * .6); vertical-align: 1px; border-radius: 50%; background: var(--sw, transparent);
+  box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .3); }
+.oc-od .po-pane:has(> :is(.po-ov, .po-core-list, .po-deck-window)) { display: flex; flex-direction: column; overflow: clip; }
+.oc-od :is(.po-ov, .po-core-list, .po-deck-window) {
+  min-height: 0; margin: 14px 16px 16px; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+.oc-od .po-goal { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.oc-od .po-stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 12px; }
+.oc-od .po-stat {
+  min-width: 0; font-size: 12.5px; line-height: 16px; color: var(--ink); font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere; }
+.oc-od .po-stat .oy-note { display: block; margin-bottom: 2px; }
+.oc-od .po-cmp {
+  display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px;
+  border-top: .5px solid rgba(var(--oc-ink-rgb), .12); font-size: 11px; line-height: 14px; font-weight: 500;
+  color: var(--l2); }
+.oc-od .po-qa { display: flex; gap: 6px; margin-top: 10px; }
+
+/* Library: an album wall, then one cover and the rest as tiles */
+.oc-od .po-lib { padding: 0; }
+.oc-od .po-fil {
+  position: absolute; left: 16px; top: 12px; display: flex; gap: 14px; height: 20px; font-size: 12px; line-height: 20px;
+  z-index: 3; }
+.oc-od .po-word { all: unset; color: var(--l2); font-weight: 500; cursor: default; }
+.oc-od .po-word:hover { color: var(--ink); }
+.oc-od .po-word.on { color: var(--ink); font-weight: 600; }
+.oc-od .po-word:focus-visible { box-shadow: 0 0 0 2px var(--accent); border-radius: 4px; }
+.oc-od .po-wall { position: absolute; left: 16px; top: 0; width: 459px; height: 100%; }
+.oc-od .po-cov {
+  all: unset; position: absolute; width: 260px; height: 150px; transform-origin: 0 0; overflow: hidden; cursor: default;
+  box-shadow: 0 10px 28px rgba(0,0,0,.34);
+  transition: left calc(520ms * var(--k)) var(--spring),
+    top calc(520ms * var(--k)) var(--spring), transform calc(520ms * var(--k)) var(--spring),
+    border-radius calc(520ms * var(--k)) var(--spring), opacity calc(110ms * var(--k)) ease,
+    filter calc(110ms * var(--k)) ease; }
+.oc-od .po-cov.gone { opacity: 0; filter: blur(8px); pointer-events: none; }
+.oc-od .po-cov:focus-visible { box-shadow: inset 0 0 0 3px var(--accent); }
+.oc-od .po-cv {
+  position: absolute; left: 0; top: 0; width: 260px; height: 150px; padding: 12px 14px; box-sizing: border-box;
+  display: block; color: rgba(var(--oc-ink-rgb), .92); }
+.oc-od .po-big {
+  display: block; font-size: 34px; line-height: 38px; font-weight: 800; letter-spacing: -.8px;
+  font-variant-numeric: tabular-nums; }
+.oc-od .po-cvsm {
+  display: block; font-size: 11px; line-height: 15px; font-weight: 600; color: rgba(var(--oc-ink-rgb), .72);
+  white-space: pre-line; }
+.oc-od .po-cvcode {
+  display: block; margin-top: 4px; font-family: var(--mono); font-size: 13px; line-height: 19px; font-weight: 600;
+  white-space: pre; }
+.oc-od .t1 { background: #274a63; }
+.oc-od .t2 { background: #3a3f46; }
+.oc-od .t3 { background: #2d2f3b; }
+.oc-od .t4 { background: #1f4730; }
+.oc-od .t5 { background: #4c3b28; }
+.oc-od .po-covl {
+  position: absolute; display: block; font-size: 11px; line-height: 14px; font-weight: 500; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; color: var(--l2); pointer-events: none;
+  transition: left calc(520ms * var(--k)) var(--spring),
+    top calc(520ms * var(--k)) var(--spring), opacity calc(110ms * var(--k)) ease, filter calc(110ms * var(--k)) ease; }
+.oc-od .po-covl.tile { font-size: 12px; line-height: 16px; color: rgba(var(--oc-ink-rgb), .85); }
+.oc-od .po-covl.gone { opacity: 0; filter: blur(6px); }
+.oc-od .po-info {
+  position: absolute; left: 292px; top: 44px; width: 183px; height: 150px; display: flex; flex-direction: column;
+  opacity: 0; filter: blur(8px); pointer-events: none;
+  transition: opacity calc(90ms * var(--k)) ease, filter calc(90ms * var(--k)) ease; }
+.oc-od .po-info.on {
+  opacity: 1; filter: none; pointer-events: auto;
+  transition: opacity calc(130ms * var(--k)) ease calc(150ms * var(--k)),
+    filter calc(130ms * var(--k)) ease calc(150ms * var(--k)); }
+.oc-od .po-info .oy-ly { flex: 1; margin-top: 3px; }
+.oc-od .po-infob { display: flex; gap: 6px; }
+
+/* Files: a fan of cards. Order never changes: cards in front of the chosen one slide down out of its way. */
+.oc-od .po-deck-window { margin-bottom: 12px; overflow-x: hidden; }
+.oc-od .po-deck { position: relative; overflow: clip; }
+.oc-od .po-card {
+  position: absolute; left: 18px; width: 423px; height: 266px; border-radius: 14px;
+  box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .18), 0 -3px 12px rgba(0,0,0,.28); transform-origin: 50% 100%;
+  transition: top calc(480ms * var(--k)) var(--spring) calc(var(--d, 0ms) * var(--k)),
+    transform calc(480ms * var(--k)) var(--spring) calc(var(--d, 0ms) * var(--k)); }
+.oc-od .po-chead {
+  all: unset; display: flex; align-items: center; gap: 8px; width: 423px; height: 30px; box-sizing: border-box;
+  padding: 0 12px; border-radius: 14px 14px 0 0; cursor: default; color: rgba(var(--oc-ink-rgb), .72);
+  transition: color calc(120ms * var(--k)) ease; }
+.oc-od .po-chead:hover, .oc-od .po-card.top .po-chead { color: var(--ink); }
+.oc-od .po-chead:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.oc-od .po-cname {
+  flex: 1; min-width: 0; font-family: var(--mono); font-size: 12px; font-weight: 600; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
+.oc-od .po-cnum { flex: none; font-family: var(--mono); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.oc-od .po-cbody {
+  position: absolute; left: 12px; right: 12px; top: 34px; bottom: 12px; display: flex; flex-direction: column;
+  opacity: 0; filter: blur(8px); pointer-events: none;
+  transition: opacity calc(90ms * var(--k)) ease, filter calc(90ms * var(--k)) ease; }
+.oc-od .po-card.top .po-cbody {
+  opacity: 1; filter: none; pointer-events: auto;
+  transition: opacity calc(130ms * var(--k)) ease calc(120ms * var(--k)),
+    filter calc(130ms * var(--k)) ease calc(120ms * var(--k)); }
+.oc-od .po-cdiff {
+  flex: 1; min-height: 0; padding: 7px 0; border-radius: 8px; overflow: auto; font-family: var(--mono);
+  font-size: 11.5px; line-height: 17px; white-space: pre; background: rgba(0,0,0,.24); }
+.oc-od .po-cdiff span { padding: 0 10px; }
+.oc-od .po-cex {
+  flex: 1; min-height: 0; padding: 9px 11px; border-radius: 8px; overflow: hidden; font-size: 12.5px; line-height: 19px;
+  color: rgba(var(--oc-ink-rgb), .8); background: rgba(0,0,0,.24); }
+.oc-od .po-cfoot {
+  display: flex; align-items: center; justify-content: space-between; height: 26px; margin-top: 8px; font-size: 11px;
+  font-weight: 500; color: var(--l2); }
+
+/* Sub-agents: real satellites. The ball is the satellite that left the orbit. */
+.oc-od .po-sat {
+  all: unset; position: absolute; left: 0; top: 0; z-index: 14; display: block; width: 12px; height: 12px;
+  border-radius: 50%; pointer-events: none; cursor: default; }
+.oc-od .po-sat.live { pointer-events: auto; }
+.oc-od .po-sat:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.oc-od .po-disc {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 50%; background: var(--id);
+  box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .4); }
+.oc-od .po-globe {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; opacity: 0;
+  color: var(--id); background: var(--oc-glass-chip, rgba(74,76,74,1));
+  box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .3), inset 0 1px 1px rgba(var(--oc-ink-rgb), .2), 0 6px 16px rgba(0,0,0,.35); }
+.oc-od .po-gtide { position: absolute; left: 0; right: 0; bottom: 0; background: currentColor; opacity: .42; }
+.oc-od .po-sst { font-size: 11px; font-weight: 500; color: var(--green); }
+.oc-od .po-sst.done { color: var(--l2); }
+.oc-od .po-sst.stop { color: var(--orange); }
+
+/* Background: live capsules, with progress in the glass */
+.oc-od .po-capel {
+  position: absolute; left: 0; top: 0; z-index: 13; box-sizing: border-box; overflow: hidden; opacity: 0;
+  filter: blur(8px); visibility: hidden; pointer-events: none;
+  transition: opacity calc(90ms * var(--k)) ease,
+    filter calc(90ms * var(--k)) ease, visibility 0s linear calc(90ms * var(--k)); }
+.oc-od .po-capel.on {
+  opacity: 1; filter: none; visibility: visible; pointer-events: auto;
+  transition: opacity calc(130ms * var(--k)) ease calc(var(--pane-d) * var(--k)),
+    filter calc(130ms * var(--k)) ease calc(var(--pane-d) * var(--k)), visibility 0s; }
+.oc-od .po-capel.under { opacity: 0; pointer-events: none; }
+.oc-od .po-capfill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--id); opacity: .3; }
+.oc-od .po-capmain {
+  all: unset; position: absolute; left: 0; top: 0; right: 52px; height: 64px; box-sizing: border-box;
+  padding: 0 0 0 22px; display: flex; flex-direction: column; justify-content: center; cursor: default; }
+.oc-od .po-capel.small .po-capmain { height: 48px; }
+.oc-od .po-capmain:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 24px; }
+.oc-od .po-capc {
+  display: block; font-family: var(--mono); font-size: 12px; line-height: 17px; font-weight: 600; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oc-od .po-capm {
+  display: block; font-size: 11px; line-height: 15px; font-weight: 500; color: rgba(var(--oc-ink-rgb), .62);
+  font-variant-numeric: tabular-nums; }
+.oc-od .po-capr { position: absolute; right: 18px; top: 19px; }
+.oc-od .po-capel.small .po-capr { top: 11px; }
+.oc-od .po-caplog {
+  position: absolute; left: 22px; right: 22px; top: 64px; font-family: var(--mono); font-size: 11px; line-height: 16px;
+  color: rgba(var(--oc-ink-rgb), .62); white-space: pre; overflow: hidden; }
+.oc-od .po-peek {
+  position: absolute; z-index: 8; height: 48px; border-radius: 24px; box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .12);
+  opacity: 0; pointer-events: none;
+  transition: top calc(420ms * var(--k)) var(--spring), opacity calc(160ms * var(--k)) ease; }
+.oc-od .po-peek.on { opacity: 1; }
+.oc-od .po-bgn {
+  position: absolute; z-index: 13; left: 98px; width: 427px; display: flex; justify-content: space-between;
+  font-size: 11px; line-height: 14px; font-weight: 600; color: var(--l2); opacity: 0; filter: blur(6px);
+  pointer-events: none;
+  transition: top calc(420ms * var(--k)) var(--spring),
+    opacity calc(100ms * var(--k)) ease, filter calc(100ms * var(--k)) ease; }
+.oc-od .po-bgn.on {
+  opacity: 1; filter: none; pointer-events: auto;
+  transition: top calc(420ms * var(--k)) var(--spring),
+    opacity calc(130ms * var(--k)) ease calc(var(--pane-d) * var(--k)),
+    filter calc(130ms * var(--k)) ease calc(var(--pane-d) * var(--k)); }
+
+/* Outputs: a shelf */
+.oc-od .po-shelfw { position: relative; height: 350px; overflow: hidden; }
+.oc-od .po-shelf-window { position: absolute; inset: 0 0 auto; height: 288px; clip-path: inset(0 16px); }
+.oc-od .po-track {
+  position: absolute; left: 0; top: 16px; height: 272px; display: flex; gap: 16px;
+  transition: transform calc(520ms * var(--k)) var(--spring); }
+.oc-od .po-sc {
+  all: unset; position: relative; flex: none; display: block; width: 216px; height: 272px; border-radius: 12px;
+  overflow: hidden; transform-origin: 50% 100%; opacity: .62; transform: scale(.9); cursor: default;
+  box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .16), 0 12px 28px rgba(0,0,0,.34);
+  transition: transform calc(520ms * var(--k)) var(--spring), opacity calc(240ms * var(--k)) ease; }
+.oc-od .po-sc:hover { opacity: .85; }
+.oc-od .po-sc.on { opacity: 1; transform: none; }
+.oc-od .po-sc:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.oc-od .po-scb {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; display: block; padding: 14px;
+  color: rgba(var(--oc-ink-rgb), .88); }
+.oc-od .po-scb.flush { padding: 0; }
+.oc-od .po-sct { display: block; font-size: 13px; line-height: 17px; font-weight: 700; margin-bottom: 6px; }
+.oc-od .po-scp {
+  display: block; font-size: 11.5px; line-height: 17px; white-space: pre-line; color: rgba(var(--oc-ink-rgb), .76); }
+.oc-od .po-scd {
+  display: block; margin: 6px -14px 0; font-family: var(--mono); font-size: 10px; line-height: 15px; white-space: pre; }
+.oc-od .po-scd span { padding: 0 14px; }
+.oc-od .po-scly {
+  display: block; font-size: 20px; line-height: 25px; font-weight: 700; letter-spacing: -.2px; white-space: pre-line; }
+.oc-od .po-shline { position: absolute; left: 16px; right: 16px; top: 288px; height: 1px; background: rgba(var(--oc-ink-rgb), .16); }
+.oc-od .po-arrow { position: absolute; top: 138px; z-index: 2; }
+.oc-od .po-capt {
+  position: absolute; left: 0; right: 0; top: 298px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 22px; opacity: 0; filter: blur(8px); pointer-events: none;
+  transition: opacity calc(90ms * var(--k)) ease, filter calc(90ms * var(--k)) ease; }
+.oc-od .po-capt.on {
+  opacity: 1; filter: none; pointer-events: auto;
+  transition: opacity calc(130ms * var(--k)) ease calc(80ms * var(--k)),
+    filter calc(130ms * var(--k)) ease calc(80ms * var(--k)); }
+.oc-od .po-capt .pc-ftt { font-size: 14px; }
+
+/* panels02.css: the planet's button, two tracks, beads, fans, satellites, briefs */
+.oc-od .pq-orbbtn {
+  all: unset; position: absolute; left: 0; top: 0; width: 150px; height: 150px; transform-origin: 0 0;
+  z-index: 17; border-radius: 50%; cursor: default;
+  pointer-events: auto; }
+.oc-od .pq-orbbtn:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.oc-od.ic-archived .pq-orbbtn { display: none; }
+.oc-od .pq-tracks { position: absolute; left: 0; top: 0; z-index: 11; overflow: visible; pointer-events: none; }
+/* S0201-11 (W6-11): the left rail is a compositor layer of its own. Painted into the layer that holds the name capsule's
+   goo glass, each repaint of the dashed arc (it shows, fades, a bead is hovered) rastered the capsule again, and its
+   top and bottom edge came out 1 px brighter or softer from one raster to the next: the arc changed the name tag
+   (S0102-06-title-strip). Since fed35f9 dropped the :has() rules whose restyles had kept those rasters alike. */
+.oc-od .pq-tracks-left { z-index: 9; will-change: transform; }
+.oc-od .pq-tl, .oc-od .pq-tr { fill: none; stroke-linecap: round; }
+.oc-od .pq-tl {
+  /* PanelsOrbital02: white .3, 1.25 pt. The paint is a gradient of that colour so the arc can fade out behind the name
+     capsule or the panel (W6-11, OrbDetail.tsx #oc-od-tlfade). */
+  stroke: url(#oc-od-tlfade); stroke-width: 1.25; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; }
+.oc-od .pq-tr {
+  stroke: var(--id); stroke-opacity: .62; stroke-width: 1.25; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0;
+  transition: stroke calc(320ms * var(--k)) ease; }
+.oc-od .pq-bead {
+  /* The last buttons can sweep across the left edge of the title glass. Keep their whole hit area above it. */
+  all: unset; position: absolute; left: 0; top: 0; z-index: 16; display: none; width: 26px; height: 26px;
+  border-radius: 50%; cursor: default; pointer-events: none; }
+.oc-od .pq-bead.live { pointer-events: auto; }
+.oc-od .pq-bead::after {
+  content: ""; position: absolute; left: -5px; right: -5px; top: -5px; bottom: -5px; border-radius: 50%; }
+.oc-od .pq-bead:focus-visible .pq-bb { box-shadow: inset 0 0 0 2px var(--accent); }
+.oc-od .pq-bb {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+  background: var(--oc-glass-bead, rgba(70,72,70,.88));
+  box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .3), inset 0 1px 1px rgba(var(--oc-ink-rgb), .2), 0 3px 9px rgba(0,0,0,.34);
+  transition: background-color calc(240ms * var(--k)) ease; }
+.oc-od .pq-bead:hover .pq-bb { background: var(--oc-glass-bead-hover, rgba(86,88,86,.92)); }
+.oc-od .pq-bi {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; align-items: center;
+  justify-content: center; color: var(--ink); pointer-events: none; }
+.oc-od .pq-bcol .pq-bb, .oc-od .pq-bcol:hover .pq-bb {
+  background: var(--id); box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .34), 0 3px 9px rgba(0,0,0,.34); }
+.oc-od .pq-bead.on .pq-bb { background: color-mix(in srgb, var(--id) 34%, rgba(58,60,58,.92)); }
+.oc-od .pq-bead.on .pq-bi { color: var(--id); }
+.oc-od .oy-orb.pq-pl {
+  all: unset; position: absolute; left: 0; top: 0; z-index: 14; display: none; width: 22px; height: 22px;
+  border-radius: 50%; cursor: default; pointer-events: none; }
+.oc-od .oy-orb.pq-pl.live { pointer-events: auto; }
+.oc-od .oy-orb.pq-pl .ball { transition: box-shadow calc(160ms * var(--k)) ease; }
+.oc-od .oy-orb.pq-pl.sel .ball { box-shadow: inset 0 0 0 1.25px currentColor, 0 3px 9px rgba(0,0,0,.35); }
+.oc-od .oy-orb.pq-pl:focus-visible .ball { box-shadow: inset 0 0 0 2px var(--accent); }
+.oc-od .pq-cd {
+  all: unset; position: absolute; left: 0; top: 0; z-index: 14; display: none; width: 15px; height: 15px;
+  border-radius: 50%; cursor: default; pointer-events: none;
+  box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .3), 0 2px 6px rgba(0,0,0,.3); }
+.oc-od .pq-cd.live { pointer-events: auto; }
+.oc-od .pq-cd::after {
+  content: ""; position: absolute; left: -4px; right: -4px; top: -3px; bottom: -3px; border-radius: 50%; }
+.oc-od .pq-cd.sel { box-shadow: 0 0 0 1.5px rgba(30,30,30,.9), 0 0 0 2.75px rgba(var(--oc-ink-rgb), .85); }
+.oc-od .pq-cd:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.oc-od .pq-nt {
+  all: unset; position: absolute; left: 0; top: 0; z-index: 14; display: none; box-sizing: border-box; width: 24px;
+  height: 24px; border-radius: 50%; cursor: default; pointer-events: none; color: rgba(var(--oc-ink-rgb), .72);
+  background: var(--oc-glass-bead, rgba(70,72,70,.88));
+  box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .3), inset 0 1px 1px rgba(var(--oc-ink-rgb), .2), 0 3px 9px rgba(0,0,0,.34);
+  transition: background-color calc(160ms * var(--k)) ease,
+    color calc(160ms * var(--k)) ease, box-shadow calc(160ms * var(--k)) ease; }
+.oc-od .pq-nt.live { pointer-events: auto; }
+.oc-od .pq-nt::after {
+  content: ""; position: absolute; left: -4px; right: -4px; top: -4px; bottom: -4px; border-radius: 50%; }
+.oc-od .pq-nt:hover { background: var(--oc-glass-bead-hover, rgba(86,88,86,.92)); color: var(--ink); }
+.oc-od .pq-bead .pn-ico, .oc-od .pq-nt .pn-ico {
+  position: absolute; left: var(--bead-icon-offset); top: var(--bead-icon-offset);
+  width: var(--bead-icon); height: var(--bead-icon);
+}
+.oc-od .pq-bead[aria-disabled="true"] .pn-ico,
+.oc-od .pq-bead:disabled .pn-ico,
+.oc-od .pq-nt[aria-disabled="true"] .pn-ico { opacity: .38; }
+.oc-od .pq-nt.sel { color: var(--id); box-shadow: inset 0 0 0 1.25px var(--id), 0 3px 9px rgba(0,0,0,.35); }
+.oc-od .pq-nt:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.oc-od .pq-sat .po-globe {
+  transition: background-color calc(340ms * var(--k)) ease calc(140ms * var(--k)),
+    box-shadow calc(340ms * var(--k)) ease calc(140ms * var(--k)); }
+.oc-od .pq-sat .po-gtide {
+  /* S0102-10 (W6-17): the tide rises by scaleY (engine.ts tick), not height: a transform transition runs on the
+     compositor, a height one lays out every display frame. Same 420 ms soft rise. */
+  height: 100%; transform: scaleY(0); transform-origin: 50% 100%;
+  transition: transform calc(420ms * var(--k)) var(--soft),
+    opacity calc(340ms * var(--k)) ease calc(140ms * var(--k)), background-color calc(320ms * var(--k)) ease; }
+.oc-od .pq-sat.done .po-globe { background: rgba(74,76,74,0); box-shadow: inset 0 0 0 1.5px var(--id); }
+.oc-od .pq-sat.done .po-gtide { opacity: 0; }
+.oc-od .pq-sat.stop .po-globe {
+  background: rgba(62,64,62,1); box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .26), 0 3px 9px rgba(0,0,0,.34); }
+.oc-od .pq-sat.stop .po-gtide { opacity: .14; }
+.oc-od .pq-smark {
+  position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 1.5px;
+  background: rgba(var(--oc-ink-rgb), .62); opacity: 0; transition: opacity calc(160ms * var(--k)) ease; }
+.oc-od .pq-sat.stop .pq-smark { opacity: 1; }
+.oc-od .pq-blk {
+  position: absolute; left: 0; top: 0; z-index: 14; width: 284px; box-sizing: border-box; padding-left: 36px;
+  cursor: default; pointer-events: none; }
+.oc-od .pq-blk.on { pointer-events: auto; }
+.oc-od .pq-blk.on::before {
+  content: ""; position: absolute; inset: var(--hit-top, 0) 0 var(--hit-bottom, 0); }
+.oc-od .pq-bhead {
+  position: relative; display: flex; align-items: center; gap: 7px; width: 236px; height: 16px; margin-bottom: 4px;
+  white-space: nowrap; font-size: 11px; line-height: 14px; font-weight: 500; color: var(--l2);
+  font-variant-numeric: tabular-nums; }
+.oc-od .pq-bname { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: rgba(var(--oc-ink-rgb), .82); }
+.oc-od .pq-btime { flex: none; }
+.oc-od .pq-bhead .po-sst { flex: none; }
+.oc-od .pq-bstop {
+  flex: none; margin-left: auto; opacity: 0; filter: blur(6px); pointer-events: none;
+  transition: opacity calc(90ms * var(--k)) ease, filter calc(90ms * var(--k)) ease; }
+.oc-od .pq-blk.exp .pq-bstop {
+  opacity: 1; filter: none; pointer-events: auto;
+  transition: opacity calc(130ms * var(--k)) ease calc(130ms * var(--k)),
+    filter calc(130ms * var(--k)) ease calc(130ms * var(--k)); }
+.oc-od .pq-hist {
+  position: relative; display: flex; flex-direction: column-reverse; width: 236px; height: 52px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12px);
+  mask-image: linear-gradient(to bottom, transparent, #000 12px);
+  transition: opacity calc(120ms * var(--k)) ease, filter calc(120ms * var(--k)) ease; }
+.oc-od .pq-blk.exp .pq-hist { overflow-y: auto; scrollbar-width: none; mask-image: none; }
+.oc-od .pq-blk.exp .pq-hist::-webkit-scrollbar { display: none; }
+.oc-od .pq-blk.cmp .pq-hist { opacity: 0; filter: blur(6px); }
+.oc-od .pq-lines { flex: none; width: 236px; margin-bottom: auto; }
+.oc-od .pq-ln {
+  --o: .34; font-size: 15px; line-height: 19px; font-weight: 700; letter-spacing: -.1px;
+  color: var(--ink); overflow-wrap: anywhere; }
+.oc-od .pq-ln + .pq-ln { margin-top: 6px; }
+.oc-od .pq-ln.now { --o: 1; }
+.oc-od .pq-blk.exp .pq-ln { --o: .58; }
+.oc-od .pq-blk.exp .pq-ln.now { --o: 1; }
+.oc-od .pq-ln.goal { text-align: right; }
+.oc-od .pq-fx {
+  opacity: 0; filter: blur(8px); transform: translateY(6px);
+  transition: opacity calc(90ms * var(--k)) ease,
+    filter calc(90ms * var(--k)) ease, transform calc(90ms * var(--k)) ease; }
+.oc-od .pq-blk.on .pq-fx {
+  opacity: var(--o, 1); filter: none; transform: none;
+  transition: opacity calc(180ms * var(--k)) ease calc(var(--d, 0ms) * var(--k)),
+    filter calc(180ms * var(--k)) ease calc(var(--d, 0ms) * var(--k)),
+    transform calc(360ms * var(--k)) var(--spring) calc(var(--d, 0ms) * var(--k)); }
+.oc-od.pq-settled .pq-blk.on .pq-fx { transition-delay: 0ms; }
+@keyframes oc-od-new { from { opacity: 0; filter: blur(8px); transform: translateY(8px); } }
+.oc-od .pq-blk.on .pq-ln.pq-new { animation: oc-od-new calc(300ms * var(--k)) ease backwards; }
+
+/* Ours: at rest the capsule shows a copy of our header capsule's content; the board's row fades in over it. */
+/* On the row's children: the row's own opacity keeps the board's 110 ms fade for Archive (.ic-out). */
+.oc-od .pn-cap > * { opacity: var(--ro, 1); }
+.oc-od .od-restcap { position: absolute; inset: 0; pointer-events: none; }
+.oc-od .od-restcap > .od-restcap-in {
+  position: absolute; inset: 0; width: auto; height: 100%; transform: none; background: none; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
+.oc-od .od-restcap[data-ink-hidden] > .od-restcap-in > * { visibility: hidden; }
+
+/* Ours: a common 150 px box for the glass and the two sprite resolutions.
+   The header sprite gives way to the large one as the box grows. A ringed body keeps its whole ring (WM22):
+   its canvas is larger than the ball and nothing clips it. The rim and a ring of the conversation's colour sit over
+   it. */
+.oc-od .pn-orb .od-ball { overflow: visible; background: rgba(70,72,70,.7); box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+.oc-od .od-small, .oc-od .od-large, .oc-od .od-gl { position: absolute; inset: 0; }
+.oc-od .od-small, .oc-od .od-large { z-index: 1; }
+.oc-od .od-small canvas, .oc-od .od-gl canvas { position: absolute; left: 0; top: 0; }
+.oc-od .od-ringed { position: absolute; display: block; }
+.oc-od .od-rim {
+  position: absolute; inset: 0; z-index: 2; border-radius: 50%; pointer-events: none;
+  box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .3),
+    inset 0 1px 1px rgba(var(--oc-ink-rgb), .2), inset 0 0 0 1.25px color-mix(in srgb, var(--id) 0%, transparent);
+  transition: box-shadow calc(240ms * var(--k)) ease; }
+.oc-od.pn-open .od-rim {
+  box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .3),
+    inset 0 1px 1px rgba(var(--oc-ink-rgb), .2), inset 0 0 0 1.25px color-mix(in srgb, var(--id) 70%, transparent); }
+/* Our bodies in beads, fans and the pinned orb: the canvas scales with its button (--bs from the frame loop). */
+.oc-od .od-beadbody {
+  position: absolute; left: 0; top: 0; width: 26px; height: 26px; transform: scale(var(--bs, 1));
+  transform-origin: 0 0; }
+.oc-od .od-beadbody canvas { position: absolute; left: 0; top: 0; border-radius: 50%; }
+.oc-od .pq-bead .pq-bi:has(.od-beadbody) { display: block; }
+.oc-od .od-fanbody { position: absolute; inset: 0; pointer-events: none; }
+.oc-od .od-fanbody canvas { position: absolute; left: 0; top: 0; }
+.oc-od .ic-dock > canvas, .oc-od .ic-dock > .od-ringed { transform: scale(var(--bs, 1)); transform-origin: 0 0; }
+.oc-od .ic-dock > canvas { position: absolute; left: 0; top: 0; }
+/* Ours: the menu items (variants.ts). A: smaller beads after a tick; C: items on the track like the bells; B: a row. */
+.oc-od .od-sep { fill: none; stroke: rgba(var(--oc-ink-rgb), .42); stroke-width: 1.25; stroke-linecap: round; opacity: 0; }
+.oc-od .od-menu-row { flex-wrap: wrap; padding-top: 10px; border-top: .5px solid rgba(var(--oc-ink-rgb), .12); }
+
+.oc-od .po-core-list { display: grid; gap: 10px; max-height: 320px; overflow-wrap: anywhere; }
+.oc-od [data-pane="3"] > .po-core-list {
+  box-sizing: border-box; max-height: calc(min(320px, var(--od-background-limit)) - 30px); }
+.oc-od .po-core-list .oy-btn { white-space: normal; text-align: left; }
+.oc-od .po-empty {
+  box-sizing: border-box; min-height: 160px; padding: 16px; display: grid; align-content: center; justify-items: center;
+  gap: 12px; color: var(--l2); text-align: center; font-size: 13px; line-height: 18px; }
+.oc-od .po-empty .pn-ico { width: 42px; height: 42px; color: var(--id); opacity: .85; }
+/* W5-32: one line, icon and words on the same centre line, that line on the open planet's centre (engine.ts OPEN, the
+   board constructor: top 40 + d 150 / 2 = 115). The box is trimmed to the words' cap height (text-box), its bottom is
+   the baseline: at y 120, a whole pixel (glyphs snap their baseline to whole px, so a fractional one would move the
+   words but not the icon), which puts the cap middle at 120 - cap / 2 (115.4 with the 13 px system font). The icon's
+   centre sits on the cap middle, the way macOS centres a symbol on its text: its box stands on a whole pixel 4 below
+   the baseline (an inline SVG snaps to whole px too) and a translate takes it the rest of the way, to
+   (1cap - 16px) / 2 below the baseline (transforms are not snapped). */
+.oc-od .pq-subempty {
+  position: absolute; z-index: 12; left: 302px; right: 16px; top: calc(120px - 1cap); font-size: 13px;
+  pointer-events: none;
+  opacity: 0; visibility: hidden; filter: blur(6px);
+  transition: opacity calc(130ms * var(--k)) ease, filter calc(130ms * var(--k)) ease,
+    visibility 0s linear calc(130ms * var(--k)); }
+.oc-od .pq-subempty-row {
+  margin: 0; text-align: center; font-size: 13px; line-height: 18px; color: var(--l2);
+  text-box: trim-both cap alphabetic; }
+.oc-od .pq-subempty-ico {
+  width: 16px; height: 16px; margin-right: 7px; vertical-align: -4px; translate: 0 calc(-4px - (1cap - 16px) / 2);
+  color: var(--id); opacity: .85; }
+.oc-od .pq-subempty.on {
+  opacity: 1; visibility: visible; filter: none;
+  transition: opacity calc(130ms * var(--k)) ease, filter calc(130ms * var(--k)) ease; }

@@ -1,0 +1,13 @@
+/* Organic mode root (director). Lane styles live next to their components. */
+.oc-organic { position: absolute; inset: 0; overflow: hidden; }
+
+.oc-stage-retry {
+  position: absolute; inset: var(--oc-titlebar-h) 0 0; width: 100%; border: 0; padding: 0;
+  display: grid; place-items: center; background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.oc-stage-retry > span {
+  padding: 8px 16px; border: 1px solid rgba(var(--oc-ink-rgb), .2); border-radius: 16px;
+  background: rgba(var(--oc-ink-rgb), .08);
+}
+.oc-stage-retry:focus { outline: none; }
+.oc-stage-retry:focus-visible > span { outline: 2px solid currentColor; outline-offset: 3px; }

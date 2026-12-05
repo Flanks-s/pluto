@@ -1,0 +1,302 @@
+/* Notify layer (L4): Pulse / Tide islands, glows, empty-column placeholder, arrivals. 1 CSS px = 1 board pt.
+   Motion is written by NotifyController each frame. Island glass = the boards' .oy-glass (drag.css --l4-glass-*). */
+
+/* No z-index / filter / opacity here, so the islands' glass sees the real columns (rule 6). */
+.l4-notify { position: absolute; inset: 0; pointer-events: none; }
+
+/* Halo (macOS HeaderPulsePresentation 284-297; batch 17): one radial light per Pulse while its notice is out, at the
+   header (macOS's box: from 8 above the Pulse, max(90, h + 32) tall), the notice kind's colour (--l4n-halo, "r g b")
+   at .17 fading to 0. R14 (WM18, recording 02:18): macOS centres it 25% down with a 75% radius, so its top edge is
+   still a third lit, a straight cut line (macOS M03, unfixed; the 8 px mask of batch 17 only softened it into a
+   straight ramp). Here the ellipse is inscribed in the box (closest-side, centred): 0 along all four edges, curved,
+   no mask, no seam. */
+/* Glows live in .l4-under, L4's layer put first in the Organic root: under the columns' words, over the window. */
+.l4-under { position: absolute; inset: 0; pointer-events: none; }
+.l4n-glow {
+  position: absolute; left: 0; top: 0; display: none; opacity: 0; pointer-events: none;
+  will-change: transform, opacity;
+  background: radial-gradient(closest-side, rgb(var(--l4n-halo, 255 214 10) / 0.17) 0%,
+    rgb(var(--l4n-halo, 255 214 10) / 0) 100%);
+}
+
+/* A closed island is display: none: nothing of it (no layer, no copy, no glass) can be drawn at rest. */
+/* A Pulse hangs from its capsule's top centre; it scales about that point with its header (headScale). */
+.l4n-island.l4n-pulse { transform-origin: 50% 0; }
+/* R05 / WM01 (L1 leads, c812332): the header planet is in front of its capsule and of the island hanging from it, its
+   lower edge over them by 4 pt (macOS HeaderIsland.swift:201-205: the planet is a separate glass above the capsule).
+   L1's planet stacks at 29, so a Pulse stays at 28 (under the orb detail stage at 30 and the sidechat pane at 31). A
+   Tide lives in the Dock row, away from the header planets: it keeps 31. */
+.l4n-island {
+  position: absolute; left: 0; top: 0; z-index: 28; overflow: hidden; display: none; pointer-events: auto; cursor: default;
+  box-sizing: border-box; will-change: transform, width, height;
+}
+.l4n-tide { z-index: 31; }
+/* A Tide's planet at the capsule's left end, drawn at 56 and scaled. Never hit (L2's .oc-planet sets pointer-events:
+   auto): presses on it reach the island under it, which routes them like its Dock planet's (L5-12). */
+.l4n-planet {
+  position: absolute; left: 0; top: 0; z-index: 32; width: 56px; height: 56px; transform-origin: 0 0; display: none;
+  pointer-events: none;
+}
+.l4n-planet .oc-planet { pointer-events: none; }
+
+/* Content layers: laid out at their final size from the island's top centre; the island clips them as it grows. */
+.l4n-layer { position: absolute; left: 0; top: 0; opacity: 0; will-change: opacity, filter, transform; transform-origin: 50% 0; }
+.l4n-tide .l4n-layer { transform-origin: 0 50%; }
+/* A raised Tide's words scale to fit a card smaller than they need about their text column's left edge (48). */
+.l4n-tide .l4n-action { transform-origin: 48px 50%; }
+.l4n-compact > * { pointer-events: none; }
+
+/* Measure the natural content up to the column's live width. The glass follows on its own spring. */
+.l4n-row, .l4n-act {
+  box-sizing: border-box; width: max-content; max-width: var(--l4n-room, 292px);
+  min-width: min(var(--l4n-room, 292px), max(var(--l4n-min-width), var(--l4n-compact-width, 0px)));
+}
+.l4n-row {
+  --l4n-min-width: 288px;
+  display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 16px 10px 14px;
+}
+.l4n-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.l4n-small {
+  font-size: 11px; line-height: 14px; font-weight: 500; color: var(--oc-fg-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.l4n-main {
+  font-size: 13px; line-height: 18px; font-weight: 600; color: var(--oc-fg);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.l4n-err { color: #ff6961; }
+.l4n-title { display: flex; align-items: center; min-width: 0; overflow: visible; }
+.l4n-title-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l4n-mainrow { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.l4n-mainrow .l4n-main { flex: 1 1 auto; min-width: 0; }
+.l4n-row .l4n-title-t, .l4n-row .l4n-main {
+  white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
+}
+.l4n-clock:empty { display: none; }
+.l4n-clock { flex: none; font-size: 11px; font-weight: 500; color: var(--oc-fg-2); font-variant-numeric: tabular-nums; }
+
+/* Status icons, 16 pt. */
+.l4n-ic {
+  flex: none; width: 16px; height: 16px; border-radius: 8px; display: grid; place-items: center;
+  font: 800 11px/1 var(--oc-font); color: #1a1a1a;
+}
+.l4n-ic-ask { background: #ffd60a; }
+.l4n-ic-err { background: #ff453a; color: #fff; }
+.l4n-ic-done { background: transparent; color: #30d158; }
+.l4n-ic-dots { width: 18px; background: transparent; color: var(--oc-fg-3); fill: currentColor; }
+.l4n-ic-dots svg { display: block; }
+.l4n-ic-ring {
+  background: conic-gradient(#30d158 var(--p, 0%), rgba(var(--oc-ink-rgb), 0.16) 0);
+  -webkit-mask: radial-gradient(circle, transparent 4.5px, #000 5px); mask: radial-gradient(circle, transparent 4.5px, #000 5px);
+}
+
+/* Tide pill (IslandTide02 .i2-pill): its planet at the left end, then a word or a number. */
+.l4n-pill { display: flex; align-items: center; gap: 6px; height: 32px; box-sizing: border-box; padding: 0 12px 0 38px; white-space: nowrap; }
+.l4n-pw { min-width: 0; overflow: hidden; text-overflow: clip; font-size: 12px; font-weight: 600; color: var(--oc-fg); }
+.l4n-pill .l4n-ic { width: 14px; height: 14px; font-size: 10px; flex: none; }
+/* Icon alone: the capsule is just its planet and the icon, centred in the right end cap (PILL_ICON_W). */
+.l4n-pill.l4n-pill-icon { padding-right: 9px; }
+/* In a pill the working dots fit the 14 px icon box (the Pulse's are 16 wide). */
+.l4n-pill .l4n-ic-dots svg { width: 14px; height: auto; }
+/* Tide raised (IslandTide02 'raised'): lifted above the row on a click, 300 wide, with its buttons. One row of 48 when
+   the words and the buttons fit; otherwise the buttons go under the words (macOS DockTideSide two rows) and the words
+   wrap, the card growing upward (the controller measures it). Never an ellipsis (W10; macOS cuts the line here). The
+   words take their whole width (basis max-content, capped at the line), so the buttons wrap first. */
+.l4n-raised {
+  display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 8px;
+  min-height: 48px; box-sizing: border-box; padding: 7px 9px 8px 48px;
+}
+.l4n-raised .l4n-text { flex: 1 0 auto; max-width: 100%; }
+.l4n-raised .l4n-small, .l4n-raised .l4n-title-t, .l4n-raised .l4n-main {
+  white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
+}
+.l4n-raised .l4n-buttons { flex: 0 1 auto; max-width: 100%; margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.l4n-raised .l4n-b { max-width: 100%; height: auto; min-height: 26px; padding: 5px 10px; white-space: normal; }
+
+/* Buttons: crisp centred labels (M27): the label is centred by flex, not offset from the left. */
+.l4n-buttons { display: flex; gap: 8px; }
+.l4n-b {
+  all: unset; box-sizing: border-box; height: 26px; min-width: 52px; padding: 0 12px; border-radius: 13px;
+  display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  font: 600 12px/16px var(--oc-font); color: var(--oc-fg); background: rgba(var(--oc-ink-rgb), 0.14);
+  -webkit-font-smoothing: antialiased; cursor: default; white-space: nowrap;
+}
+.l4n-b:hover { background: rgba(var(--oc-ink-rgb), 0.2); }
+.l4n-b:active { background: rgba(var(--oc-ink-rgb), 0.26); }
+.l4n-go { background: var(--oc-accent); color: var(--oc-on-accent); }
+.l4n-go:hover { background: var(--oc-accent-hover, #4a88f8); }
+.l4n-go:active { background: var(--oc-accent-press, #2a6ae0); }
+.l4n-b:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 2px; }
+
+/* Empty column (M43): quiet, centred in the column body, moves with the column. */
+/* Placed every frame from its live column (EmptyColumn.tsx); in sight once the column has arrived (.is-in fades in),
+   out with the column's presence when it leaves. */
+.l4n-empty {
+  position: absolute; left: 0; top: 0; z-index: 7; pointer-events: none; display: grid; place-items: center;
+  opacity: 0; transition: opacity 0.2s ease-out;
+}
+.l4n-empty.is-in { opacity: 1; }
+.l4n-empty-in { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; max-width: 320px; margin-top: -40px; }
+.l4n-empty-planet { opacity: 0.85; margin-bottom: 4px; }
+.l4n-empty-t { font: 600 17px/22px var(--oc-font-display); color: var(--oc-fg-2); }
+.l4n-empty-s { font-size: 12px; line-height: 17px; color: var(--oc-fg-3); }
+
+/* A new planet arriving in the Dock: drawn at 56, scaled to its slot. */
+.l4n-arrive {
+  position: absolute; left: 0; top: 0; z-index: 32; width: 56px; height: 56px; transform-origin: 50% 50%;
+  visibility: hidden; pointer-events: none; will-change: transform, opacity, filter;
+}
+
+/* Details (L1-04, batch 16): the current column's island pinned open, macOS IslandGeometry .expanded: a title row of
+   28 at 8 (a click on it unpins), a 2 x 2 grid of 30 high cells at 40 and 74, 12 from the sides and 8 between, 116 in
+   all. Words wrap rather than being cut; the card is then taller (measured by the controller). */
+.l4d-card { box-sizing: border-box; width: 100%; min-height: 116px; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 4px; }
+.l4d-title {
+  all: unset; box-sizing: border-box; min-height: 28px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 10px; font: 600 13px/18px var(--oc-font); color: var(--oc-fg); text-align: center; cursor: default;
+}
+.l4d-title-t { min-width: 0; overflow-wrap: anywhere; }
+.l4d-chev { flex: none; font-size: 12px; line-height: 1; color: var(--oc-fg-3); }
+.l4d-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; row-gap: 4px; }
+.l4d-b {
+  all: unset; box-sizing: border-box; min-width: 0; min-height: 30px; padding: 4px 10px; border-radius: 10px;
+  display: flex; align-items: center; gap: 7px; background: rgba(var(--oc-ink-rgb), 0.08);
+  font: 600 12px/14px var(--oc-font); color: var(--oc-fg); -webkit-font-smoothing: antialiased; cursor: default;
+}
+.l4d-b:hover:not(:disabled) { background: rgba(var(--oc-ink-rgb), 0.14); }
+.l4d-b.is-open { background: rgba(var(--oc-ink-rgb), 0.2); }
+.l4d-b:disabled { color: var(--oc-fg-3); }
+.l4d-title:focus-visible, .l4d-b:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 1px; }
+.l4d-ic { flex: none; width: 14px; height: 14px; color: var(--oc-fg-2); }
+.l4d-ic.l4n-ic-ring { border-radius: 7px; -webkit-mask: radial-gradient(circle, transparent 4px, #000 4.5px); mask: radial-gradient(circle, transparent 4px, #000 4.5px); }
+.l4d-bt { min-width: 0; overflow-wrap: anywhere; }
+
+/* Its panel (macOS: a 360 x 420 popover under the button, IslandPanels): under the island, inside its column. */
+.l4d-panel {
+  position: absolute; left: 0; top: 0; z-index: 40; box-sizing: border-box; padding: 14px 16px 16px; border-radius: 16px;
+  overflow: auto; overscroll-behavior: contain; pointer-events: auto; color: var(--oc-fg); font: 500 12px/17px var(--oc-font);
+}
+.l4d-h { margin: 0 0 8px; font: 600 15px/20px var(--oc-font-display); }
+.l4d-p { margin: 0 0 8px; color: var(--oc-fg-2); overflow-wrap: anywhere; }
+.l4d-big { margin: 0 0 8px; font: 600 13px/18px var(--oc-font); color: var(--oc-fg); }
+.l4d-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.l4d-row { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(var(--oc-ink-rgb), 0.07); }
+.l4d-row:first-child { border-top: 0; }
+.l4d-row-t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--oc-fg); }
+.l4d-row-s { flex: none; color: var(--oc-fg-3); }
+.l4d-mono { font-family: var(--oc-mono); }
+.l4d-add { color: #30d158; }
+.l4d-del { color: #ff6961; }
+.l4d-dot { flex: none; align-self: center; width: 7px; height: 7px; border-radius: 50%; background: var(--oc-fg-3); }
+.l4d-dot.is-running { background: #0a84ff; }
+.l4d-dot.is-done { background: #30d158; }
+.l4d-dot.is-failed { background: #ff453a; }
+.l4d-dot.is-waiting { background: #ffd60a; }
+.l4d-meter { height: 6px; margin: 0 0 10px; border-radius: 3px; background: rgba(var(--oc-ink-rgb), 0.12); overflow: hidden; }
+.l4d-meter i { display: block; height: 100%; border-radius: 3px; background: #30d158; }
+.l4d-meter i.is-high { background: #ff9f0a; }
+.l4d-meter i.is-full { background: #ff453a; }
+.l4d-plan { list-style: none; margin: 0; padding: 0; }
+.l4d-plan li { display: flex; gap: 8px; padding: 3px 0; color: var(--oc-fg-2); overflow-wrap: anywhere; }
+.l4d-plan li.is-done { color: var(--oc-fg-3); }
+.l4d-plan li.is-now { color: var(--oc-fg); font-weight: 600; }
+.l4d-tick { flex: none; width: 12px; text-align: center; color: #30d158; }
+.l4d-plan li.is-now .l4d-tick { color: var(--oc-fg); }
+
+/* R15's macOS action layout at its minimum size, with room for each line and button to grow. */
+.l4n-act {
+  --l4n-min-width: 292px;
+  position: relative; min-height: 86px; padding: 10px 18px 13px;
+  overflow-wrap: anywhere;
+}
+.l4n-act > .l4n-ic { position: absolute; left: 18px; top: 10px; width: 14px; height: 14px; border-radius: 7px; font-size: 10px; }
+.l4n-act-title {
+  margin-left: 20px;
+  font: 500 11px/14px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.55);
+}
+.l4n-request-heading { display: flex; align-items: baseline; gap: 8px; }
+.l4n-request-count { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.l4n-act-text {
+  font: 600 13px/18px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.92);
+}
+.l4n-act-buttons { margin-top: 5px; }
+.l4n-act .l4n-buttons { justify-content: flex-end; gap: 6px; }
+.l4n-act .l4n-b {
+  display: block; flex: 0 1 auto; min-width: 54px; min-height: 26px; height: auto; padding: 5px 12px;
+  font: 600 12px/16px var(--oc-font); color: rgb(var(--oc-ink-rgb)); text-align: center;
+  white-space: normal; overflow-wrap: anywhere; background: rgba(var(--oc-ink-rgb), 0.13);
+}
+.l4n-act .l4n-b:only-child { max-width: calc((100% - 6px) / 2); padding-inline: 10px; }
+.l4n-act .l4n-b:hover { background: rgba(var(--oc-ink-rgb), 0.2); }
+.l4n-act .l4n-go { background: var(--oc-accent-alt, rgb(51, 120, 245)); color: var(--oc-on-accent); }
+.l4n-act .l4n-go:hover { background: var(--oc-accent-hover, rgb(74, 136, 248)); }
+
+.l4n-other {
+  border: 0; border-radius: 4px; padding: 0 2px; background: none;
+  color: var(--oc-fg-2); font: 500 11px/14px var(--oc-font); white-space: nowrap; cursor: pointer;
+}
+.l4n-other:hover { color: var(--oc-fg); }
+.l4n-other:focus-visible { outline: 1px solid var(--oc-accent); }
+.l4n-act .l4n-other { position: absolute; top: 10px; right: 16px; }
+.l4n-act.has-other .l4n-act-title { padding-right: 94px; }
+.l4n-act.has-other .l4n-request-heading { padding-right: 102px; }
+.l4n-raised .l4n-other { margin-left: auto; }
+.l4n-answer {
+  width: 100%; min-width: 0; display: grid; gap: 6px; box-sizing: border-box; padding: 2px;
+}
+.l4n-answer-choices { display: grid; gap: 6px; max-height: min(28vh, 180px); overflow: auto; overscroll-behavior: contain; }
+.l4n-answer-entry { display: flex; gap: 6px; }
+.l4n-answer input {
+  flex: 1; width: 0; min-width: 0; box-sizing: border-box; border: 1px solid rgb(var(--oc-ink-ch) / 0.18);
+  border-radius: 13px; padding: 4px 9px; color: var(--oc-fg); background: rgb(0 0 0 / 0.2); font: 500 12px/16px var(--oc-font);
+}
+.l4n-answer input::placeholder { color: var(--oc-fg-3); }
+.l4n-answer input:focus { outline: 1px solid var(--oc-accent); }
+.l4n-answer .l4n-go:disabled { opacity: 0.5; }
+.l4n-island .l4n-answer .l4n-answer-choice {
+  display: flex; max-width: none; flex-direction: column; align-items: flex-start;
+  border-radius: 8px; padding-inline: 8px; text-align: left;
+}
+.l4n-answer-choice small { color: var(--oc-fg-2); }
+
+.l4n-live-question {
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 4px;
+  border: 0;
+}
+.l4n-live-question input { max-width: 100%; }
+.l4n-live-question [aria-pressed="true"] { outline: 1px solid currentColor; }
+
+/* Live activity marks (S3002-02, ActivityMarks.tsx; board 1 Main.dc.html .la-ring, .la-ok, .la-count, .la-roll):
+   the ring is #30d158 on white .16 and eases 0.5 s per step; the count rolls, in 0.46 s and out 0.28 s through a
+   5 px blur. Each runs once per change (rule 8). */
+.oc-la-ring { display: block; flex: none; overflow: visible; transform: rotate(-90deg); }
+.oc-la-ring .t { fill: none; stroke: rgba(var(--oc-ink-rgb), 0.16); }
+.oc-la-ring .f { fill: none; stroke: #30d158; transition: stroke-dasharray 0.5s cubic-bezier(0.25, 0.9, 0.3, 1); }
+.oc-la-ok { display: block; flex: none; }
+.oc-la-ok path { stroke-dasharray: 16; stroke-dashoffset: 16; animation: oc-la-draw 0.26s 0.12s ease-out forwards; }
+@keyframes oc-la-draw { to { stroke-dashoffset: 0; } }
+.oc-la-count {
+  position: relative; display: inline-grid; flex: none; height: 14px; overflow: hidden;
+  font: 500 11px/14px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.7); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.oc-la-roll-size { grid-area: 1 / 1; visibility: hidden; }
+.oc-la-roll { position: absolute; right: 0; top: 0; white-space: nowrap; }
+.oc-la-roll.in { animation: oc-la-in 0.46s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.oc-la-roll.out { animation: oc-la-out 0.28s ease-in both; }
+@keyframes oc-la-in { from { transform: translateY(14px); opacity: 0; filter: blur(5px); } }
+@keyframes oc-la-out { to { transform: translateY(-14px); opacity: 0; filter: blur(5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .oc-la-ring .f { transition: none; }
+  .oc-la-roll.in, .oc-la-roll.out, .oc-la-ok path { animation: none; }
+  .oc-la-ok path { stroke-dashoffset: 0; }
+  .oc-la-roll.out { display: none; }
+}
+
+/* A Pulse while the conversation's live activity runs: its ring (16), what and where in two lines, the count at the
+   right (board 1 .la-blm: 288 x 58, gap 10, padding 10 16 10 14). */
+.l4n-row .oc-la-ring, .l4n-row .oc-la-ok { width: 16px; height: 16px; }
+.l4n-row .oc-la-count { margin-left: 2px; align-self: center; }
+.l4n-ic-activity { background: transparent; }
+.l4n-pill .l4n-ic-activity .oc-la-ring, .l4n-pill .l4n-ic-activity .oc-la-ok { width: 14px; height: 14px; }

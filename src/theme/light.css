@@ -1,0 +1,48 @@
+
+/* Code keeps the theme's dark code colours on a dark plate (board 8, Light: the code block stays dark), so its header
+   and Copy keep light ink. */
+:root[data-oc-mode="light"] .oc-code {
+  --oc-ink-rgb: 255, 255, 255;
+  --tr-fg: rgba(255, 255, 255, 0.9);
+  --tr-fg-2: rgba(255, 255, 255, 0.6);
+  --tr-fg-3: rgba(255, 255, 255, 0.4);
+  --tr-line: rgba(255, 255, 255, 0.075);
+}
+/* The built-in browser's page is a web page with its own (dark) colours, not part of the window. */
+:root[data-oc-mode="light"] :is(.br-page, .br-peek-page) { --oc-ink-rgb: 255, 255, 255; }
+
+/* Waiting / warning words: Canopy's light yellow (tokens.css light --speed-fast #e6a700, the light counterpart of
+   #ffd60a); status dots and badges keep #ffd60a. */
+:root[data-oc-mode="light"] :is(.oc-bl-state.yellow, .oc-ly-status.oc-tone-yellow, .oc-card-ic.warn,
+  .oc-request-status > .pending) { color: #b88600; }
+
+/* File covers: a light plate with dark ink; its ambient glow and drop shadow at light strength. */
+:root[data-oc-mode="light"] .oc-brief { --oc-file-plate: rgb(220, 228, 236); --oc-file-ink: rgb(30, 40, 50); }
+:root[data-oc-mode="light"] .oc-file-cover { box-shadow: 0 10px 28px rgb(0 0 0 / .12); }
+
+/* Peek and the model picker's floating blur: a light shadow instead of a dark cloud. */
+:root[data-oc-mode="light"] .oc-overlay-backdrop { filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.06)); }
+
+/* The model chip's words and level dots are drawn in a fixed light grey (modelChip.css); in light they take the ink. */
+:root[data-oc-mode="light"] .oc-model-chip { color: rgba(var(--oc-ink-rgb), 0.85); --chip-version: rgba(var(--oc-ink-rgb), 0.5); }
+:root[data-oc-mode="light"] .oc-model-dots > span { background: rgba(var(--oc-ink-rgb), 0.18); }
+:root[data-oc-mode="light"] .oc-model-dots > .filled { background: rgba(var(--oc-ink-rgb), 0.75); }
+:root[data-oc-mode="light"] .oc-model-detail { color: rgba(var(--oc-ink-rgb), 0.5); }
+
+/* S3002-09t: directive chips in a brief or Peek body (S3002-02's PeekBody) sit outside the transcript, so they take
+   their panel from the fallback, a black .24 veil, which is a grey slab on a light ground: the shade veil instead. */
+:root[data-oc-mode="light"] .oc-brief { --tr-panel: rgba(var(--oc-shade-rgb), calc(0.24 * var(--oc-shade-k))); }
+
+/* S0101-09t: the Organic Drawer's wrench is frosted white, made for a dark ground; on the light floating drawer card it
+   all but disappears. Light gives its body a frosted grey a step darker than the card; grain, bevel, highlight
+   and shadow stay, so it reads as the same object. Editing mode renders dark (apply.ts), where it stays as designed. */
+:root[data-oc-mode="light"] .oc-wrench {
+  --oc-wr-f0: #a3a9ae; --oc-wr-f0a: .78;
+  --oc-wr-f1: #868d92; --oc-wr-f1a: .74;
+  --oc-wr-f2: #6e757a; --oc-wr-f2a: .72;
+}
+
+/* S0101-09t: Leave Organic's pale coral (#ffb3a6) is drawn for a dark ground; on the light floating drawer card and the
+   action button's menu (light glass in light, director 12-01) it all but disappears (acceptance walk 5, 12-01). Light
+   takes a dark red, 4.5:1 or more on either. */
+:root[data-oc-mode="light"] :is(.oc-drawer-tile-leave, .oc-ll-mi.leave .oc-ll-mi-t) { color: #c4302b; }

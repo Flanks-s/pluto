@@ -1,0 +1,62 @@
+
+.dr-float { position: absolute; inset: 0; pointer-events: none; }
+/* Board scrimCss: the theme's scrim, 2 px blur, 320 ms in and out. The press outside is the outside-press hook's, so
+   the scrim never takes the pointer. Its clip-path (the bubbles' and planets' holes) is on the blurring element itself,
+   so its backdrop is still the whole window (rule 6). */
+.dr-scrim {
+  position: absolute; inset: 0; opacity: 0; background: var(--ui-scrim, rgba(4, 5, 6, .42));
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); visibility: hidden;
+  transition: opacity 320ms ease, visibility 0s linear 320ms;
+}
+.dr-float[data-dr-float] .dr-scrim { opacity: 1; visibility: inherit; transition: opacity 320ms cubic-bezier(.2, .8, .3, 1), visibility 0s; } /* opening: ease-out (first frame visible) */
+/* S0201-09: hidden once faded out. At opacity 0 the full-window blur still cost a blur pass in every frame the window
+   drew: the whole editing scene (the Drawer is up, not floating) and every frame of Organic while the Drawer is open. */
+.dr-holes { position: absolute; inset: 0; }
+.dr-fork { position: absolute; inset: 0; will-change: clip-path, opacity; }
+.dr-fork-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+/* board tris: 14 × 11 at the groove's x, 37 above ROW; their opacity is written per move (nearness) */
+.dr-tri { position: absolute; left: 0; top: 0; width: 14px; height: 11px; opacity: 0; }
+.dr-tri svg { position: absolute; left: 0; top: 0; overflow: visible; }
+
+/* the trash (board trashCss / trashWordsCss): 80 across, 64 from the right edge, mid-height */
+.dr-trash { position: absolute; inset: 0; }
+.dr-trash-ball {
+  position: absolute; width: 80px; height: 80px; border-radius: 50%; box-sizing: border-box; display: flex;
+  align-items: center; justify-content: center; border: 1px solid rgba(255, 120, 100, .3);
+  background-color: rgba(255, 110, 90, .08); transform: scale(.9);
+  transition: transform 200ms cubic-bezier(.3, 1.35, .5, 1), background-color 160ms;
+}
+.dr-trash-words {
+  position: absolute; width: 212px; text-align: center; font: 600 12.5px/17px var(--oc-font); white-space: nowrap;
+  color: var(--trash-ink, #ffb3a6);
+}
+.dr-trash-words span { font-weight: 400; color: var(--t-ui2, rgba(255, 255, 255, .5)); }
+
+/* on the bubbles: the groove (board: 36 px at the bubble's left + 6, top + 6, var(--ui-groove)) */
+.dr-groove {
+  position: absolute; width: 36px; height: 36px; border-radius: 50%; box-sizing: border-box; opacity: 0;
+  background: var(--ui-groove, radial-gradient(circle at 50% 38%, rgba(0, 0, 0, .52), rgba(0, 0, 0, .3) 70%));
+}
+/* While the grooves show, the bubble's own lead (the attach button and the editor) steps right out of the groove's way
+   (board labelCss: left 18 → 54, 240 ms), its right end held by a mask: the editor never reflows (rule 4). The class
+   names are the composer's (DockBars.tsx); only this lane's attribute drives them. It uses the individual `translate`
+   property and a mask, never `transform` / `clip-path`: DockBars writes those inline every frame of a column switch
+   (the lead's Focused inset, the editor's clip), and a transition on them here made those writes lag (R2-dock-row:
+   B's words 1 px off its model chip during Focused, lane 05's bisect to 171a3a9). */
+.oc-bar-lead, .oc-bar-brief > .oc-ed { transition: translate 240ms cubic-bezier(.2, .8, .3, 1); }
+:root[data-dr-grooves] .oc-bar-lead, :root[data-dr-grooves] .oc-bar-brief > .oc-ed {
+  translate: 36px 0;
+  -webkit-mask: linear-gradient(to right, #000 calc(100% - 36px), transparent calc(100% - 36px));
+  mask: linear-gradient(to right, #000 calc(100% - 36px), transparent calc(100% - 36px));
+}
+.dr-orb-ring { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; box-sizing: border-box; opacity: 0; }
+/* board tag: 28 px pill, 12 px 600, the accent's label ink on the accent */
+.dr-orb-tag {
+  position: absolute; left: 0; top: 0; height: 28px; box-sizing: border-box; padding: 0 12px; border-radius: 999px;
+  display: flex; align-items: center; font: 600 12px var(--oc-font); white-space: nowrap; opacity: 0;
+  color: var(--on-acc, #0b1220); background: rgb(var(--acc-ui, 127, 176, 255)); box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dr-scrim, .dr-groove, .dr-trash-ball, .oc-bar-lead, .oc-bar-brief > .oc-ed { transition-duration: 1ms !important; }
+}

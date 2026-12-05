@@ -1,0 +1,116 @@
+/* W15 browser: the Earth's column (address island, lobes, cards, mock page) and its Peek (L2). Board BrowserOrb:
+   island 32 tall radius 16, lobes 32, cards radius 20 on glass, page card radius 16. */
+.oc-overlays > .br-col { pointer-events: none; }
+.br-col { position: absolute; pointer-events: auto; border-radius: 18px; background: #1b1c1b; animation: br-card-in 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+.br-col > * { pointer-events: auto; }
+.br-earth { all: unset; pointer-events: auto; position: absolute; width: 56px; height: 56px; border-radius: 50%; cursor: default; z-index: 3; }
+.br-glass {
+  background: var(--oc-glass-island); box-shadow: var(--oc-island-edge), var(--oc-island-depth);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+}
+.br-isl-row { position: absolute; left: 0; right: 0; height: 32px; display: flex; justify-content: center; align-items: center; gap: 10px; z-index: 2; pointer-events: none; }
+.br-isl-row > * { pointer-events: auto; }
+.br-isl {
+  all: unset; pointer-events: auto; position: relative; box-sizing: border-box; height: 32px; min-width: 168px; max-width: 300px; padding: 0 14px 0 10px;
+  border-radius: 16px; display: flex; align-items: center; gap: 7px; overflow: hidden; cursor: default; white-space: nowrap;
+  background: var(--oc-glass-island); box-shadow: var(--oc-island-edge), var(--oc-island-depth);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+}
+.br-isl-ic { display: flex; color: rgba(var(--oc-ink-rgb), 0.7); }
+.br-addr { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 500 12.5px/16px var(--oc-font); }
+.br-addr-host { font-weight: 700; color: rgba(var(--oc-ink-rgb), 0.92); }
+.br-addr-path { color: rgba(var(--oc-ink-rgb), 0.5); }
+.br-load { position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px; border-radius: 1px; background: var(--oc-accent);
+  transform-origin: 0 50%; animation: br-load linear forwards; }
+@keyframes br-load { from { transform: scaleX(0.04); } 85% { transform: scaleX(0.92); } to { transform: scaleX(1); opacity: 0.2; } }
+/* Lobes bud out on hover (board: from a 16 pt circle through a neck; here a scale + fade from the island side). */
+.br-lobe {
+  display: flex; align-items: center; height: 32px; border-radius: 16px; overflow: hidden; opacity: 0; transform: scale(0.5);
+  pointer-events: none; transition: opacity 0.14s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--oc-glass-island); box-shadow: inset 0 0 0 0.5px rgba(var(--oc-ink-rgb), 0.26), 0 8px 22px rgba(0, 0, 0, 0.32);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+}
+.br-lobe.on { opacity: 1; transform: none; pointer-events: auto; }
+.br-bf { transform-origin: 100% 50%; }
+.br-rl { transform-origin: 0 50%; }
+.br-lobe button { all: unset; width: 36px; height: 32px; display: flex; align-items: center; justify-content: center; color: rgba(var(--oc-ink-rgb), 0.85); cursor: default; }
+.br-lobe button:disabled { color: rgba(var(--oc-ink-rgb), 0.28); }
+.br-lobe button:not(:disabled):hover { background: rgba(var(--oc-ink-rgb), 0.08); }
+.br-rl button { width: 32px; }
+.br-lobe i { width: 1px; height: 16px; background: rgba(var(--oc-ink-rgb), 0.14); }
+
+.br-card {
+  position: absolute; z-index: 4; box-sizing: border-box; padding: 10px 8px; border-radius: 20px;
+  background: rgba(48, 50, 48, 0.86); box-shadow: inset 0 0 0 0.5px rgba(var(--oc-ink-rgb), 0.2), 0 18px 44px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4);
+  animation: br-card-in 0.22s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: 50% 0;
+}
+@keyframes br-card-in { from { opacity: 0; transform: scale(0.94) translateY(-6px); } }
+.br-card-h { display: flex; align-items: center; gap: 8px; padding: 6px 10px 10px; margin-bottom: 4px; border-bottom: 1px solid rgba(var(--oc-ink-rgb), 0.08);
+  font: 500 12px/16px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.75); }
+.br-card-sub { padding: 4px 10px 6px; font: 600 11px/14px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.42); }
+.br-row { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 10px; border-radius: 9px;
+  font: 500 13px/1 var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.92); cursor: default; animation: br-row-in 0.14s ease calc(0.08s + var(--i, 0) * 0.035s) backwards; }
+@keyframes br-row-in { from { opacity: 0; transform: translateY(6px); } }
+.br-row svg { flex: none; color: rgba(var(--oc-ink-rgb), 0.6); }
+.br-row-l { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.br-num { color: rgba(var(--oc-ink-rgb), 0.5); font-variant-numeric: tabular-nums; }
+.br-btn { all: unset; height: 22px; padding: 0 10px; border-radius: 11px; font: 600 11.5px/22px var(--oc-font); background: rgba(var(--oc-ink-rgb), 0.13); cursor: default; }
+.br-btn:hover { background: rgba(var(--oc-ink-rgb), 0.2); }
+.br-seg { display: flex; border-radius: 11px; background: rgba(var(--oc-ink-rgb), 0.07); padding: 2px; }
+.br-seg button { all: unset; height: 18px; padding: 0 8px; border-radius: 9px; font: 600 11px/18px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.55); cursor: default; }
+.br-seg button.on { background: rgba(var(--oc-ink-rgb), 0.2); color: rgb(var(--oc-ink-rgb)); }
+.br-tab:hover, .br-tab.cur { background: rgba(var(--oc-ink-rgb), 0.08); }
+.br-host { font: 500 11px/1 var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.4); }
+.br-new { color: rgba(var(--oc-ink-rgb), 0.7); }
+.br-fav { flex: none; width: 14px; height: 14px; border-radius: 4px; background: #3d8b6a; box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.2); }
+.br-fav-grid { background: #6f59d9; } .br-fav-doc { background: #c08a3e; } .br-fav-plus { background: rgba(var(--oc-ink-rgb), 0.16); }
+
+/* The page: a solid card, never glass. */
+.br-page { position: absolute; left: 14px; right: 14px; border-radius: 16px; overflow: hidden; background: #17181a;
+  box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.07); transition: opacity 0.2s ease; }
+.br-page.loading { opacity: 0.86; }
+.pg { position: absolute; inset: 0; padding: 0 22px 18px; overflow: hidden; font: 13px/19px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.85); }
+.pg a { color: inherit; text-decoration: none; }
+.pg-top { display: flex; align-items: center; gap: 8px; height: 44px; margin: 0 -22px 16px; padding: 0 22px; border-bottom: 1px solid rgba(var(--oc-ink-rgb), 0.07); font-size: 13px; }
+.pg-logo { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 2px #4ae672; }
+.pg-logo.grid { border-radius: 3px; box-shadow: inset 0 0 0 2px #a48bff; } .pg-logo.doc { border-radius: 3px; box-shadow: inset 0 0 0 2px #e0a95a; }
+.pg-chip { padding: 1px 6px; border-radius: 5px; font-size: 11px; background: rgba(var(--oc-ink-rgb), 0.08); color: rgba(var(--oc-ink-rgb), 0.55); }
+.pg-nav { margin-left: auto; display: flex; gap: 16px; color: rgba(var(--oc-ink-rgb), 0.55); }
+.pg-nav a.on { color: #fff; }
+.pg h1 { margin: 0; font: 700 21px/28px var(--oc-font-display); color: #fff; }
+.pg-sub { margin: 2px 0 14px; font-size: 12px; color: rgba(var(--oc-ink-rgb), 0.5); }
+.pg-split { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+.pg-split.gal { grid-template-columns: 130px 1fr; }
+.pg-panel { border-radius: 14px; padding: 10px; background: rgba(var(--oc-ink-rgb), 0.035); box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.06); }
+.pg-sk { display: flex; align-items: center; gap: 10px; height: 28px; padding: 0 8px; border-radius: 8px; }
+.pg-sk.sel { background: rgba(var(--oc-ink-rgb), 0.06); }
+.pg-sk i { width: 12px; height: 12px; border-radius: 50%; background: rgba(var(--oc-ink-rgb), 0.16); }
+.pg-sk b { height: 5px; border-radius: 3px; background: rgba(var(--oc-ink-rgb), 0.14); }
+.pg-t { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.pg-t th { text-align: left; font-weight: 500; color: rgba(var(--oc-ink-rgb), 0.5); padding: 0 0 6px; border-bottom: 1px solid rgba(var(--oc-ink-rgb), 0.12); }
+.pg-t td { padding: 7px 0; border-bottom: 1px solid rgba(var(--oc-ink-rgb), 0.06); }
+.pg-t td:last-child, .pg-t th:last-child { text-align: right; font-weight: 700; }
+.pg-t.wide td:last-child { font-weight: 500; color: rgba(var(--oc-ink-rgb), 0.6); }
+.pg-link { display: block; margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: rgba(var(--oc-ink-rgb), 0.05); }
+.pg-link b { display: block; color: #6db3ff; font-weight: 600; } .pg-link span { font-size: 11.5px; color: rgba(var(--oc-ink-rgb), 0.5); }
+.pg-foot { position: absolute; left: 22px; bottom: 14px; display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: rgba(var(--oc-ink-rgb), 0.55); }
+.pg-foot i { width: 6px; height: 6px; border-radius: 50%; background: #4ae672; }
+.pg-gnav { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; }
+.pg-gnav span { margin: 8px 0 2px; font-size: 10.5px; font-weight: 600; color: rgba(var(--oc-ink-rgb), 0.4); }
+.pg-gnav a { padding: 5px 8px; border-radius: 7px; color: rgba(var(--oc-ink-rgb), 0.7); } .pg-gnav a.on { background: rgba(var(--oc-ink-rgb), 0.08); color: #fff; }
+.pg-ul { margin: 0; padding-left: 18px; line-height: 24px; }
+.pg-new { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.pg-new-field { width: 70%; max-width: 360px; height: 36px; border-radius: 18px; display: flex; align-items: center; padding: 0 16px; background: rgba(var(--oc-ink-rgb), 0.07); color: rgba(var(--oc-ink-rgb), 0.45); }
+.pg-new-tiles { display: flex; gap: 12px; } .pg-new-tiles a { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(var(--oc-ink-rgb), 0.05); font-size: 12px; }
+
+/* The Earth comes into the Dock once the planets have made room, and steps aside while a Tide is in the row. */
+.oc-dock-browser .oc-earth { animation: br-earth-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards; transition: opacity 0.2s ease, transform 0.24s ease; }
+.oc-dock-browser.yield .oc-earth { opacity: 0; transform: scale(0.6); pointer-events: none; }
+@keyframes br-earth-in { from { opacity: 0; transform: scale(0.6); } }
+
+/* Peek of the browser: the page, small, in its card. */
+.br-peek-page { position: relative; flex: none; margin-top: 14px; height: 200px; border-radius: 12px; overflow: hidden; background: #17181a;
+  box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.07); }
+.br-peek-page .pg { width: 200%; height: 200%; transform: scale(0.5); transform-origin: 0 0; pointer-events: none; }
+.br-peek-tabs { margin-top: 10px; font: 500 11.5px/15px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.55); }

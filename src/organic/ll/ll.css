@@ -1,0 +1,129 @@
+/* The action button (S3001-03/04). Board Flow (primary) and DragZones; the disc colour is macOS SunHoverParameters'
+   (rgb(50,111,94)). Glass per ARCHITECTURE rule 6: backdrop-filter in #oc-overlays, outside any backdrop root. */
+.oc-overlays > .oc-ll { pointer-events: none; }
+.oc-ll { position: absolute; inset: 0; pointer-events: none; }
+.oc-ll-body { position: absolute; inset: 0; pointer-events: none; }
+
+.oc-ll-disc {
+  position: absolute; left: 0; top: 0; width: 42px; height: 42px; border-radius: 50%; transform-origin: 50% 50%;
+  background: rgb(50, 111, 94); color: #fff; font: 600 14px/1 var(--oc-font);
+  box-shadow: inset 0 0 0 0.5px rgba(var(--oc-ink-rgb), 0.3), 0 4px 12px rgba(0, 0, 0, 0.3);
+  pointer-events: none; will-change: transform;
+}
+/* The carried ring rides the disc's transform, including its scale and origin. */
+.oc-ll-drag-ring { position: absolute; inset: -2px; border: 1px solid; border-radius: 50%; }
+.oc-ll-t { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.oc-ll-hit {
+  -webkit-appearance: none; appearance: none; position: absolute; width: 48px; height: 48px; border: 0; padding: 0; margin: 0;
+  border-radius: 50%; background: none; cursor: default; pointer-events: auto; outline: none;
+  -webkit-app-region: no-drag; touch-action: none;
+}
+
+/* Hover hint (board Flow .hint): no instant effect. It eases in slowly after 550 ms (ease-in 420 ms, 6 px rise) and
+   leaves on the same curve at once. */
+.oc-ll-hint {
+  position: absolute; left: 0; top: 0; padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+  font: 400 11.5px/16px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.7);
+  background: var(--oc-glass-ll-hint, rgba(32, 38, 42, 0.78));
+  box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.12), 0 8px 22px rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  opacity: 0; translate: 0 6px; pointer-events: none; visibility: hidden;
+  transition: opacity 420ms cubic-bezier(.6, 0, .9, .4), translate 420ms cubic-bezier(.6, 0, .9, .4), visibility 0s linear 420ms;
+}
+.oc-ll-hint.on {
+  opacity: 1; translate: 0 0; visibility: visible;
+  transition: opacity 420ms cubic-bezier(.6, 0, .9, .4) 550ms, translate 420ms cubic-bezier(.6, 0, .9, .4) 550ms, visibility 0s linear 550ms;
+}
+
+/* ---------- Right-click menu (board Flow) ---------- */
+.oc-ll-menu {
+  position: absolute; box-sizing: border-box; padding: 6px; border-radius: 18px; display: flex; flex-direction: column;
+  outline: none; pointer-events: auto; transform-origin: 0 100%;
+  background: var(--oc-glass-ll, rgba(32, 38, 42, 0.8));
+  box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.14), 0 22px 50px rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4);
+  animation: oc-ll-menu-in 220ms cubic-bezier(.2, .95, .3, 1.1) both;
+}
+@keyframes oc-ll-menu-in { 0% { opacity: 0; transform: scale(.92) translateY(6px); } 100% { opacity: 1; transform: none; } }
+/* Closing: a fade, opacity only, and clicks already go to what is under it (dock.css .oc-menu.out). A keyframe of its
+   own: the opening animation's fill would hold opacity 1 over a plain transition. */
+.oc-ll-menu.out { animation: oc-ll-menu-out 140ms ease-out both; pointer-events: none; }
+@keyframes oc-ll-menu-out { from { opacity: 1; } to { opacity: 0; } }
+.oc-ll-mh { padding: 6px 10px 2px; font: 600 10.5px/14px var(--oc-font); letter-spacing: .06em; color: rgba(var(--oc-ink-rgb), 0.4); }
+.oc-ll-msep { height: 1px; margin: 4px 8px; background: rgba(var(--oc-ink-rgb), 0.08); flex: none; }
+/* W6-34: below the usage block, the groups and items; in a window too short for the whole menu they scroll here and
+   the block above stays whole. */
+.oc-ll-mlist { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; }
+.oc-ll-mlist > * { flex: none; }
+.oc-ll-mlist[data-fade-bottom] { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+.oc-ll-mlist[data-fade-top] { -webkit-mask-image: linear-gradient(transparent, #000 20px);
+  mask-image: linear-gradient(transparent, #000 20px); }
+.oc-ll-mlist[data-fade-top][data-fade-bottom] { -webkit-mask-image: linear-gradient(transparent, #000 20px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(transparent, #000 20px, #000 calc(100% - 28px), transparent); }
+.oc-ll-mi {
+  all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 1px; padding: 7px 10px; border-radius: 10px;
+  font: 500 13px/17px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.92); cursor: default;
+}
+.oc-ll-mi small { font: 400 11px/14px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.48); }
+.oc-ll-mi:hover, .oc-ll-mi:focus-visible { background: rgba(var(--oc-ink-rgb), 0.08); }
+.oc-ll-mi.leave .oc-ll-mi-t { color: #ffb3a6; }
+/* Usage at the top (S0101-02; the S3001 slot card's numbers and meter colours, compact): read only. */
+.oc-ll-use { flex: none; display: flex; flex-direction: column; gap: 7px; padding: 8px 10px 7px; pointer-events: none; }
+.oc-ll-use-t { display: flex; align-items: baseline; gap: 5px; min-width: 0; font: 600 12px/16px var(--oc-font);
+  color: rgba(var(--oc-ink-rgb), 0.86); white-space: nowrap; overflow: hidden; }
+.oc-ll-use-t > span:last-of-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.oc-ll-use-t small { font: 400 11px/14px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.48); }
+.oc-ll-use-dot { color: rgba(var(--oc-ink-rgb), 0.4); }
+/* W6-35: one full-width meter per window Core reports, titled as in Settings and Normie ("Weekly limit", "14% left"),
+   so a longer name ("24-hour limit") or "100% left" never squeezes or wraps. */
+.oc-ll-use-row { display: flex; flex-direction: column; gap: 7px; }
+.oc-ll-use-m { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 4px;
+  font: 400 11px/14px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.48); }
+.oc-ll-use-m b { font-weight: 600; color: rgba(var(--oc-ink-rgb), 0.86); font-variant-numeric: tabular-nums; }
+.oc-ll-use-m > i { grid-column: 1 / -1; height: 4px; border-radius: 999px; background: rgba(var(--oc-ink-rgb), 0.08); overflow: hidden; }
+.oc-ll-use-m > i > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--oc-accent-alt, #6a95ff), var(--oc-accent-soft, #9cc0ff)); }
+.oc-ll-mi[aria-disabled="true"] { color: rgba(var(--oc-ink-rgb), 0.3); }
+.oc-ll-mi[aria-disabled="true"] small { color: rgba(var(--oc-ink-rgb), 0.22); }
+.oc-ll-mi[aria-disabled="true"]:hover { background: none; }
+
+/* ---------- Island (S3001-04, board Flow LL island) ---------- */
+.oc-lli {
+  position: absolute; left: 0; top: 0; width: 44px; height: 44px; box-sizing: border-box; border-radius: 22px; overflow: hidden;
+  visibility: hidden; pointer-events: none;
+  background: var(--oc-glass-ll, rgba(32, 38, 42, 0.8));
+  box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.14), 0 10px 30px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4);
+}
+.oc-lli-row {
+  position: absolute; top: 0; bottom: 0; display: flex; align-items: center; gap: 8px; white-space: nowrap; box-sizing: border-box;
+  min-width: 0;
+}
+.oc-lli-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+.oc-lli-dot .oc-planet { flex: none; }
+.oc-lli-dot-red { background: #ff6b5e; }
+/* Short of room the words give way, the reason first, then the title; the buttons always stay whole. */
+.oc-lli-t { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 600 12.5px/16px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.92); }
+.oc-lli-s { flex: 1 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 400 11.5px/16px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.5); }
+.oc-lli-p, .oc-lli-x {
+  all: unset; flex: none; box-sizing: border-box; border-radius: 999px; cursor: default; font: 600 12px/16px var(--oc-font);
+}
+.oc-lli-p { padding: 6px 12px; background: rgba(var(--oc-accent-soft-rgb, 127, 176, 255), 0.85); color: #0a1020; }
+.oc-lli-p:hover { background: rgba(150, 190, 255, 0.95); }
+.oc-lli-x { padding: 6px 9px; background: rgba(var(--oc-ink-rgb), 0.08); box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.14); color: rgba(var(--oc-ink-rgb), 0.9); }
+.oc-lli-x:hover { background: rgba(var(--oc-ink-rgb), 0.14); }
+.oc-lli-p:focus-visible, .oc-lli-x:focus-visible { box-shadow: 0 0 0 2px rgba(var(--oc-accent-soft-rgb, 127, 176, 255), 0.8); }
+
+/* S3002-04 W5-17 Undo (board 3 island): the title over its line, a quiet button (board .btn: white .07, 1 px line .1)
+   with the seconds left at .55, no ✕ (it goes by itself after 8 s). */
+.oc-lli-stack { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+.oc-lli-stack .oc-lli-s { flex: none; font-size: 11px; line-height: 14px; }
+.oc-lli-undo .oc-lli-p { background: rgba(var(--oc-ink-rgb), 0.07); color: rgba(var(--oc-ink-rgb), 0.92);
+  box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.1); font-variant-numeric: tabular-nums; }
+.oc-lli-undo .oc-lli-p:hover { background: rgba(var(--oc-ink-rgb), 0.12); }
+.oc-lli-left { opacity: 0.55; }
+
+/* Over a bubble the carried button would focus, that bubble's own placeholder says so (focusTarget.ts; the merged Drawer
+   board's labelInk: the accent, 600). */
+.oc-ed-ph[data-ll-target] { color: var(--dr-label, rgba(127, 176, 255, .98)); font-weight: 600; } /* board labelInk: K.fk.label */

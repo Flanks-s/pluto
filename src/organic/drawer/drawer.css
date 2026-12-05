@@ -1,0 +1,245 @@
+/* The Drawer (lane D4a, Drawer r3). Board design/sprint-26120102/project/Drawer.dc.html (#artboard-Drawer): the two
+   frosted cards (`.dr-card`, renderVals headCss / listCss), `.dr-tile`, `.dr-floor`, `.dr-hint`, `.dr-grain`. Colours are
+   the Drawer theme's (drawerTheme.ts, on <html>: --ui-glass, --ui-rim, --ui-tile…, --t-ui1/2, --dr-*); the fallbacks are
+   Canopy dark, the signed-off values. Lives in #oc-overlays, outside any backdrop root (rule 6); under the cards:
+   float/FloatLayers.tsx. Editing mode's pose (head B, the borderless list) is at the end. */
+
+.oc-drawer { position: fixed; inset: 0; pointer-events: none; } /* stacking by mount order: under the action button */
+.oc-drawer[data-pose="closed"] { visibility: hidden; transition: visibility 0s linear 640ms; }
+.oc-drawer-stack { position: absolute; inset: 0; pointer-events: none; }
+
+/* ── the two cards (board .dr-card: one frosted material, grain on top, one rim; 24 px blur, saturate 1.4) ── */
+.oc-drawer-card {
+  position: absolute; box-sizing: border-box; border-radius: 24px; overflow: hidden; pointer-events: auto;
+  background-color: var(--ui-glass, rgba(40, 43, 42, .84));
+  box-shadow: var(--ui-rim, inset 0 0 0 .5px rgba(255, 255, 255, .2), inset 0 1px 0 rgba(255, 255, 255, .1), 0 26px 60px rgba(0, 0, 0, .6));
+  -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4);
+  color: var(--t-ui1, rgba(255, 255, 255, .92)); transform-origin: 24px 100%;
+  /* transform only: will-change: opacity makes the card a backdrop root that hides the list's rows from a stuck folder
+     title's blur (measured: the blur read nothing). */
+  will-change: transform;
+}
+/* Opening, the cards' opacity runs on an ease-out (the board's 220 ms, not its `ease`): with `ease` the first ~90 ms
+   after the press drew almost nothing (lane 07: press → first visible change 88–97 ms on a production build). */
+/* ① the head card: x 22, y 52, 330 × 207; floating translate (6, 10) and −2.2°; tucked into the button (scale .12,
+   −14°, ROW − 304 down); it fans out 40 ms after the list (board pose0 / headTr). */
+.oc-drawer-head { left: 22px; top: 52px; width: 330px; height: 207px; z-index: 2; }
+/* ② the list card: x 22, y 273, its foot 58 above ROW (height --dr-h = H − 387) plus --dr-fall (lane D4b's fall);
+   floating translate (−7, 1) and 1.4° about (24, foot); tucked: (10, 56), .12, 10° (board pose1 / listTr). */
+.oc-drawer-list { left: 22px; top: 273px; width: 330px; height: calc(var(--dr-h, 473px) + var(--dr-fall, 0px)); z-index: 1; }
+
+.oc-drawer[data-pose="floating"] .oc-drawer-head {
+  transform: translate(6px, 10px) scale(1) rotate(-2.2deg); opacity: 1;
+  transition: transform 600ms cubic-bezier(.2, .95, .25, 1.06) 40ms, opacity 220ms cubic-bezier(.2, .8, .3, 1) 0ms;
+}
+.oc-drawer[data-pose="floating"] .oc-drawer-list {
+  transform: translate(-7px, 1px) scale(1) rotate(1.4deg); opacity: 1;
+  transition: transform 600ms cubic-bezier(.2, .95, .25, 1.06) 0ms, opacity 220ms cubic-bezier(.2, .8, .3, 1) 0ms;
+}
+.oc-drawer[data-pose="closed"] .oc-drawer-card { opacity: 0; pointer-events: none; }
+.oc-drawer[data-pose="closed"] .oc-drawer-head {
+  transform: translate(10px, calc(100vh - 360px)) scale(.12) rotate(-14deg);
+  transition: transform 600ms cubic-bezier(.2, .95, .25, 1.06) 0ms, opacity 300ms ease 140ms;
+}
+.oc-drawer[data-pose="closed"] .oc-drawer-list {
+  transform: translate(10px, 56px) scale(.12) rotate(10deg);
+  transition: transform 600ms cubic-bezier(.2, .95, .25, 1.06) 0ms, opacity 300ms ease 140ms;
+}
+/* Leaving Organic (or the journey's leave): the Drawer fades first (lane D4b sets <html data-dr-fade>; 160 ms). */
+:root[data-dr-fade] .oc-drawer-card { opacity: 0 !important; transition: opacity 160ms ease !important; }
+/* Leaving Organic from the floating Drawer (ll/trash.ts leaveOrganicSoftly): it fades in 140 ms before the flight
+   starts, so the flight's one-frame hide of #oc-overlays finds nothing left to pop (CANDIDATES S0102-07-01). */
+:root[data-dr-leaving] .oc-drawer-card, :root[data-dr-leaving] .dr-float {
+  opacity: 0 !important; transition: opacity 140ms cubic-bezier(.2, .8, .3, 1) !important; }
+
+/* the grain: on top of everything in the card (board .dr-grain, filter #dr-gr) */
+.dr-grain { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 200ms ease; z-index: 5; }
+/* In the card's own stacking: the rows (and their sticky folder titles, z 2) < the floor / edges (z 3) < the well's
+   slot and hint (z 4) < the grain (z 5). */
+.dr-floor, .dr-edge { z-index: 3; }
+.dr-well-slot, .dr-hint { z-index: 4; }
+
+/* ── ① head content (board: left 15, top 15, right 15) ── */
+.oc-drawer-titlerow { position: absolute; left: 15px; top: 15px; right: 15px; display: flex; align-items: center; gap: 10px; }
+.oc-drawer-titles { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.oc-drawer-title { font: 700 15px var(--oc-font); letter-spacing: -.01em; white-space: nowrap; color: var(--t-ui1, rgba(255, 255, 255, .92)); }
+.oc-drawer-sub { font: 400 11.5px var(--oc-font); color: var(--t-ui2, rgba(255, 255, 255, .5)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oc-drawer-tiles { position: absolute; left: 15px; right: 15px; top: 64px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+/* board .dr-tile: 11 px padding, 16 px corners, 12 px 500, the theme's tile fill and rim */
+.oc-drawer-tile {
+  all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 7px;
+  padding: 11px; border-radius: 16px; font: 500 12px var(--oc-font); white-space: nowrap;
+  color: var(--dr-tile-tx, rgba(255, 255, 255, .86));
+  background: var(--ui-tile, rgba(255, 255, 255, .06)); box-shadow: inset 0 0 0 .5px var(--ui-tile-rim, rgba(255, 255, 255, .08));
+  transition: background-color 160ms;
+}
+.oc-drawer-tile:hover { background-color: rgba(var(--ui-ink, 255, 255, 255), .1); }
+.oc-drawer-tile:focus-visible { box-shadow: inset 0 0 0 1.5px rgba(var(--acc-ui, 127, 176, 255), .9); }
+.oc-drawer-tile svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.oc-drawer-tile-leave { color: var(--leave-tx, #ffb3a6); }
+
+/* ── ② the list card: the rows (list/list.css), the floor under the well, the well's slot and hint ── */
+.oc-drawer-scroll { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.oc-drawer-scroll::-webkit-scrollbar { display: none; }
+/* Board .dr-floor: the bottom 150 px blur the rows that pass behind the well (2 / 6 / 12 px, each fading upward) and
+   the card's own tint on top; only while floating (board floorCss). */
+.dr-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; pointer-events: none; transition: opacity 200ms ease, visibility 0s; }
+.dr-floor i { position: absolute; inset: 0; }
+.dr-floor i:nth-child(1) { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  -webkit-mask: linear-gradient(to top, #000 0%, #000 60%, transparent 100%); mask: linear-gradient(to top, #000 0%, #000 60%, transparent 100%); }
+.dr-floor i:nth-child(2) { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  -webkit-mask: linear-gradient(to top, #000 0%, #000 46%, transparent 78%); mask: linear-gradient(to top, #000 0%, #000 46%, transparent 78%); }
+.dr-floor i:nth-child(3) { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  -webkit-mask: linear-gradient(to top, #000 0%, #000 32%, transparent 62%); mask: linear-gradient(to top, #000 0%, #000 32%, transparent 62%); }
+.dr-floor i:nth-child(4) { background: linear-gradient(to top, var(--ui-floor, rgba(29, 31, 31, .55)) 0%, var(--ui-floor2, rgba(29, 31, 31, .2)) 55%, transparent); }
+/* The well mouth's centre in this card's frame (board WELL960.lx 35.88, WELL_UP 46 above the foot): lane D4b portals
+   its art here. */
+.dr-well-slot { position: absolute; left: 35.88px; top: calc(100% - 46px); width: 0; height: 0; overflow: visible; pointer-events: none; }
+.dr-hint {
+  position: absolute; left: 72px; right: 14px; bottom: 33px; font: 500 10.5px/14px var(--oc-font); white-space: nowrap;
+  pointer-events: none; color: var(--dr-hint, rgba(236, 238, 242, .62)); opacity: 0;
+  transition: opacity 160ms ease 0ms, color 140ms ease;
+}
+.dr-hint[data-on] { opacity: 1; transition: opacity 260ms ease 200ms, color 140ms ease; }
+.dr-hint[data-near] { color: var(--dr-label, rgb(127, 176, 255)); font-weight: 600; }
+
+/* attention marks on a row (7th / 8th; the board's mock chats have none) */
+.oc-drawer-mark { flex: none; min-width: 16px; height: 16px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font-size: 9.5px; font-weight: 700; color: #111; background: #ffcf4a; }
+.oc-drawer-mark[data-tone="red"] { background: #ff6b5e; }
+/* S3001-06: a row carried onto the UI dims (board EditDrag .row .35); its planet is in hand. */
+.oc-drawer-row { cursor: grab; }
+.oc-drawer-row[data-carried] { opacity: .35; }
+.oc-drawer-row[data-carried] .oc-planet { visibility: hidden; }
+
+/* ── the list's edges in editing (board .dr-edge: top 64 px, two layers; bottom 110 px, three; blur only) ── */
+/* S0201-09: a backdrop blur at opacity 0 still costs a blur pass in every frame the window draws; hidden (visibility)
+   once its fade has ended, shown again at the start of a fade in. Nothing visible changes. */
+.dr-edge { position: absolute; left: 0; right: 0; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity 400ms ease, visibility 0s linear 400ms; }
+.dr-edge i { position: absolute; inset: 0; }
+.dr-edge.top { top: 0; height: 64px; }
+.dr-edge.bot { bottom: 0; height: 110px; }
+.dr-edge.top i:nth-child(1) { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  -webkit-mask: linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%); mask: linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%); }
+.dr-edge.top i:nth-child(2) { -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  -webkit-mask: linear-gradient(to bottom, #000 0%, #000 40%, transparent 75%); mask: linear-gradient(to bottom, #000 0%, #000 40%, transparent 75%); }
+.dr-edge.bot i:nth-child(1) { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  -webkit-mask: linear-gradient(to top, #000 0%, #000 75%, transparent 100%); mask: linear-gradient(to top, #000 0%, #000 75%, transparent 100%); }
+.dr-edge.bot i:nth-child(2) { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  -webkit-mask: linear-gradient(to top, #000 0%, #000 65%, transparent 88%); mask: linear-gradient(to top, #000 0%, #000 65%, transparent 88%); }
+.dr-edge.bot i:nth-child(3) { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  -webkit-mask: linear-gradient(to top, #000 0%, #000 55%, transparent 78%); mask: linear-gradient(to top, #000 0%, #000 55%, transparent 78%); }
+
+.dr-hf { position: absolute; inset: 0; transition: opacity 200ms ease 120ms; }
+.dr-hb { position: absolute; left: 10px; right: 10px; top: 0; opacity: 0; pointer-events: none; transition: opacity 120ms ease;
+  container: dr-hb / inline-size; }
+/* The capsule's words (board dzText): the long ones when they fit its cw − 102 (≈ 141 px of text + 38), i.e. head B's
+   inner width cw − 34 over 248 px (S0402-04 option 2: 241 → 248); the short ones below. The title steps to 14 px only
+   on a very narrow head. */
+.dr-lvp .lb-short { display: none; }
+@container dr-hb (max-width: 248px) { .dr-lvp .lb-long { display: none; } .dr-lvp .lb-short { display: inline; } }
+@container dr-hb (max-width: 170px) { .dr-hb-title .t { font-size: 14px; } }
+.dr-hb-top { position: relative; display: flex; align-items: center; gap: 10px; height: 34px; }
+.dr-hb-lights { flex: none; width: 60px; height: 14px; }
+.dr-hb-title { margin-top: 8px; height: 18px; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.dr-hb-title .t { font: 600 15px/18px var(--oc-font); color: var(--t-hb1, rgba(255, 255, 255, .95)); }
+.dr-cnt { flex: none; font: 400 11px/14px var(--oc-font); white-space: nowrap; color: var(--t-ui3, rgba(255, 255, 255, .42)); }
+.dr-lvp {
+  all: unset; box-sizing: border-box; position: relative; flex: none; width: 32px; height: 20px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; background: #d9463e;
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .18), 0 1px 2px rgba(0, 0, 0, .35); transform-origin: 100% 50%;
+  transition: background 160ms ease, width 440ms cubic-bezier(.3, 1.3, .5, 1), margin-left 440ms cubic-bezier(.3, 1.3, .5, 1), transform 160ms ease;
+  /* W7-07: the pill sits in the window's 36 px drag strip (base.css .oc-titlebar); without this the Mac takes a click on
+     it as a window drag. After `all: unset`, which would undo it (R17). CDP clicks bypass the OS drag region, so the
+     check reads the region itself (S0201-03-title-strip). */
+  -webkit-app-region: no-drag;
+}
+.dr-lvp svg { flex: none; }
+.dr-lvp .lb { max-width: 0; margin-left: 0; opacity: 0; overflow: hidden; white-space: nowrap; font: 600 12px/20px var(--oc-font);
+  transition: max-width 420ms cubic-bezier(.3, 1.2, .5, 1), margin-left 420ms ease, opacity 160ms ease; }
+.dr-lvp[data-free] { width: calc(var(--dr-cw, 290px) - 102px); margin-left: -12px; background: #b5372f; }
+.dr-lvp[data-free] .lb { max-width: 220px; margin-left: 6px; opacity: 1; transition-delay: 0ms, 0ms, 110ms; }
+.dr-lvp[data-free][data-hot] { background: #c13d34; transform: scale(1.03); }
+.dr-lvp[data-free] .dr-tt { display: none; }
+.dr-lvp:hover { background: #ec5850; }
+.dr-lvp:active { background: #b5372f; }
+.dr-lvp:focus-visible { box-shadow: 0 0 0 2px rgba(var(--acc-ui, 127, 176, 255), .8); }
+.dr-tt {
+  position: absolute; right: 0; top: 26px; height: 22px; padding: 0 8px; border-radius: 7px; display: flex; align-items: center;
+  white-space: nowrap; font: 500 11px/1 var(--oc-font); color: rgba(var(--ui-ink, 255, 255, 255), .92);
+  background: var(--ui-tt, rgba(30, 34, 40, .96)); box-shadow: inset 0 0 0 1px var(--ui-tt-rim, rgba(255, 255, 255, .12)), 0 6px 18px rgba(0, 0, 0, .35);
+  opacity: 0; transform: translateY(-3px); pointer-events: none; transition: opacity 140ms ease 220ms, transform 140ms ease 220ms; z-index: 2;
+}
+.dr-lvp:hover .dr-tt { opacity: 1; transform: none; }
+/* the search box (board .dr-search): filters the list as you type; ⌘F or / focuses it */
+.dr-search {
+  margin-top: 8px; height: 30px; box-sizing: border-box; display: flex; align-items: center; gap: 7px; padding: 0 6px 0 9px;
+  border-radius: 9px; background: var(--ui-field, rgba(255, 255, 255, .06)); box-shadow: inset 0 0 0 1px var(--ui-field-rim, rgba(255, 255, 255, .1));
+  cursor: text; transition: box-shadow 160ms ease;
+}
+.dr-search[data-focus] { box-shadow: inset 0 0 0 1px rgba(var(--acc-ui, 127, 176, 255), .75), 0 0 0 3px rgba(var(--acc-ui, 127, 176, 255), .18); }
+.dr-search > svg { flex: none; color: var(--t-ph, rgba(255, 255, 255, .4)); }
+.dr-search input { all: unset; flex: 1; min-width: 0; font: 400 12.5px/30px var(--oc-font); color: rgba(var(--ui-ink, 255, 255, 255), .95);
+  user-select: text; -webkit-user-select: text; }
+.dr-search input::placeholder { color: var(--t-ph, rgba(255, 255, 255, .4)); }
+.dr-search-n { flex: none; font: 500 11px/1 var(--oc-font); font-variant-numeric: tabular-nums; color: var(--t-ph, rgba(255, 255, 255, .4)); }
+.dr-search-x { all: unset; box-sizing: border-box; cursor: pointer; flex: none; width: 18px; height: 18px; border-radius: 9px; display: flex;
+  align-items: center; justify-content: center; background: rgba(var(--ui-ink, 255, 255, 255), .12); }
+.dr-search-x path { stroke: rgba(var(--ui-ink, 255, 255, 255), .85); }
+.dr-key { flex: none; height: 16px; padding: 0 5px; border-radius: 4px; font: 500 10px/16px var(--oc-font); color: var(--t-ph, rgba(255, 255, 255, .4));
+  box-shadow: inset 0 0 0 1px var(--ui-field-rim, rgba(255, 255, 255, .1)); }
+
+.oc-drawer[data-dr-root][data-pose="editing"] .oc-drawer-card { transform: none; opacity: 1; pointer-events: auto; }
+.oc-drawer[data-dr-root][data-pose="editing"] .oc-drawer-head {
+  left: 8px; top: 8px; width: calc(var(--dr-cw, 290px) - 14px); height: 108px; border-radius: 16px;
+  background-color: var(--ui-hglass, rgba(34, 38, 44, .72)); box-shadow: var(--ui-hrim, inset 0 0 0 .5px rgba(255, 255, 255, .16));
+  -webkit-backdrop-filter: blur(24px) saturate(1.35); backdrop-filter: blur(24px) saturate(1.35);
+  transition: width 300ms ease, height 300ms ease;
+}
+.oc-drawer[data-dr-root][data-pose="editing"] .oc-drawer-list {
+  left: 0; top: 0; width: var(--dr-cw, 290px); height: 100vh; border-radius: 0; background-color: transparent; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; overflow: hidden;
+  transition: width 300ms ease, height 300ms ease;
+}
+.oc-drawer[data-pose="editing"] .dr-hf { opacity: 0; pointer-events: none; transition: opacity 140ms ease; }
+.oc-drawer[data-pose="editing"] .dr-hb { opacity: 1; transition: opacity 260ms ease 220ms; }
+.oc-drawer[data-pose="editing"] .dr-hb { pointer-events: auto; }
+/* Only settled editing takes presses on head B (board inEdit): not while the scene forms, saves or leaves. */
+:root:is([data-dr-journey="thud"], [data-dr-journey="form"], [data-dr-journey="save"], [data-dr-journey="leave"]) .dr-hb { pointer-events: none; }
+.oc-drawer[data-pose="editing"] .dr-grain, .oc-drawer[data-pose="editing"] .dr-floor,
+.oc-drawer[data-pose="editing"] .dr-hint { opacity: 0; }
+.oc-drawer[data-pose="editing"] .dr-edge.top { opacity: 1; visibility: inherit; transition: opacity 400ms ease, visibility 0s; }
+.oc-drawer[data-pose="editing"] .dr-floor { visibility: hidden; transition: opacity 200ms ease, visibility 0s linear 200ms; }
+/* Board edgeBotCss: the bottom edge at .45. On the wrapper that opacity would make it the blur layers' backdrop root
+   (rule 6: they would blur nothing, and in Chromium the board's own bottom edge shows no blur), so the .45 sits on
+   each blurring layer instead: the rows passing the window's foot read blurred at that strength. */
+.oc-drawer[data-pose="editing"] .dr-edge.bot { opacity: 1; visibility: inherit; transition: opacity 400ms ease, visibility 0s; }
+.dr-edge.bot i { opacity: .45; }
+.oc-drawer[data-pose="editing"] .dr-lst { --dr-lst-pl: 24px; --dr-lst-pr: 6px; --dr-stick: 120px; --dr-stick-pad: 4px;
+  padding-top: 130px; padding-bottom: 150px; }
+.oc-drawer[data-pose="editing"] .dr-lrow { color: var(--dr-row-sp-other, rgba(255, 255, 255, .5)); }
+.oc-drawer[data-pose="editing"] .dr-lrow[data-in] { color: var(--dr-row-sp, rgba(255, 255, 255, .9)); }
+.oc-drawer[data-pose="editing"] .dr-lrow .tg { color: var(--dr-tag-sp, rgba(255, 255, 255, .7)); }
+.oc-drawer[data-pose="editing"] .dr-lrow .tg[data-col] { color: var(--dr-tag-sp-col, rgba(255, 255, 255, .86)); }
+.oc-drawer[data-pose="editing"] .dr-lhd { color: var(--dr-lhd-sp, rgba(255, 255, 255, .5)); }
+:root[data-dr-journey="thud"] .oc-drawer[data-dr-root][data-pose="editing"] .oc-drawer-head,
+:root[data-dr-journey="form"] .oc-drawer[data-dr-root][data-pose="editing"] .oc-drawer-head {
+  transition: left 500ms cubic-bezier(.32, .72, 0, 1), top 500ms cubic-bezier(.32, .72, 0, 1), width 500ms cubic-bezier(.32, .72, 0, 1),
+    height 500ms cubic-bezier(.32, .72, 0, 1), border-radius 500ms ease, transform 500ms cubic-bezier(.32, .72, 0, 1),
+    background-color 450ms ease, box-shadow 400ms ease;
+}
+:root[data-dr-journey="thud"] .oc-drawer[data-dr-root][data-pose="editing"] .oc-drawer-list,
+:root[data-dr-journey="form"] .oc-drawer[data-dr-root][data-pose="editing"] .oc-drawer-list {
+  transition: left 500ms cubic-bezier(.32, .72, 0, 1), top 500ms cubic-bezier(.32, .72, 0, 1), width 500ms cubic-bezier(.32, .72, 0, 1),
+    height 500ms cubic-bezier(.32, .72, 0, 1), border-radius 300ms ease, transform 500ms cubic-bezier(.32, .72, 0, 1),
+    background-color 110ms ease, box-shadow 110ms ease;
+}
+:root[data-dr-journey="thud"] .oc-drawer[data-pose="editing"] .dr-lst,
+:root[data-dr-journey="form"] .oc-drawer[data-pose="editing"] .dr-lst {
+  transition: padding 500ms cubic-bezier(.32, .72, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-drawer-card, .dr-hb, .dr-hf, .dr-lvp { transition-duration: 1ms !important; }
+}

@@ -1,0 +1,60 @@
+/* Planets and satellites (L2). Glass orb from orrery.css .oy-orb .ball and bodies.css .bd-orb .ball::after. */
+.oc-planet { position: relative; flex: none; pointer-events: auto; }
+.oc-orb {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: rgba(70, 72, 70, 0.7);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+/* The glass rim sits over the map, like the boards' ::after. */
+.oc-orb::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+.oc-body { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.oc-planet--menu .oc-orb, .oc-planet--drag .oc-orb { box-shadow: 0 3px 9px rgba(0, 0, 0, 0.34); }
+
+/* W5-28 (S3002-06, look S0101-02): a chat without a planet is a dashed circle (board "Drawer r2" list rows: a 12 px
+   circle in the 16 px planet box, 1 px dashed white at .3), the same in the Organic Drawer, Normie's sidebar, Peek and a
+   carried row (NoPlanet.tsx). Its stroke grows with it past row size (1 px per 12 px), so a Peek's reads the same. */
+.oc-noplanet-ring {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; box-sizing: border-box; border-radius: 50%;
+  border: max(1px, calc(var(--np-d, 12px) / 12)) dashed rgba(var(--oc-ink-rgb), 0.3);
+  pointer-events: none;
+}
+
+/* Satellites: back copies under the orb, front copies over it. Each copy rides three compositor animations:
+   x = rx cos θ, y = ry sin θ (+ depth scale .8..1), and which half is visible. */
+.oc-sats { position: absolute; inset: 0; pointer-events: none; }
+.oc-sats--back { z-index: 0; }
+.oc-orb { z-index: 1; }
+.oc-sats--front { z-index: 2; }
+.oc-sat { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--tilt)); }
+.oc-sat-x { position: absolute; left: 0; top: 0; will-change: transform;
+  animation: oc-sat-x var(--half) cubic-bezier(0.37, 0, 0.63, 1) var(--dx) infinite alternate; }
+.oc-sat-y { position: absolute; left: 0; top: 0; will-change: transform;
+  animation: oc-sat-y var(--half) cubic-bezier(0.37, 0, 0.63, 1) var(--dy) infinite alternate; }
+.oc-sat-v { position: absolute; left: 0; top: 0; will-change: opacity;
+  animation: oc-sat-front var(--half) steps(2, jump-none) var(--dy) infinite alternate; }
+.oc-sats--back .oc-sat-v { animation-name: oc-sat-back; }
+.oc-sat-moon { position: absolute; left: calc(var(--d) / -2); top: calc(var(--d) / -2); border-radius: 50%;
+  transform: rotate(var(--untilt)); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+@keyframes oc-sat-x { from { transform: translateX(var(--rx)); } to { transform: translateX(calc(-1 * var(--rx))); } }
+@keyframes oc-sat-y { from { transform: translateY(calc(-1 * var(--ry))) scale(0.8); } to { transform: translateY(var(--ry)) scale(1); } }
+@keyframes oc-sat-front { from { opacity: 0; } to { opacity: 1; } }
+@keyframes oc-sat-back { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .oc-sat-x, .oc-sat-y, .oc-sat-v { animation-play-state: paused; }
+}
+
+/* Sidechat moons (W16): born out of the planet, back into it when closed. */
+.oc-side-moon {
+  position: absolute; left: 50%; top: 50%; z-index: 3; border-radius: 50%; pointer-events: auto; cursor: default;
+  transform: translate(-50%, -50%) translate(var(--dx), var(--dy));
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  animation: oc-side-born 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transition: transform 0.3s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.3s ease, box-shadow 0.15s ease;
+}
+.oc-side-moon .oc-body { position: relative; border-radius: 50%; }
+.oc-side-moon.open { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75), 0 1px 4px rgba(0, 0, 0, 0.35); }
+.oc-side-moon.leaving { transform: translate(-50%, -50%) scale(0.2); opacity: 0; pointer-events: none; }
+@keyframes oc-side-born { from { transform: translate(-50%, -50%) scale(0.2); opacity: 0; } }

@@ -1,0 +1,325 @@
+/* Dock planets, tooltip, Peek and the orb menu (L2). Numbers from orrery.css / orbs.css / orbs02.css /
+   playground.css (1 CSS px = 1 pt). */
+:root {
+  --oc-red: #ff453a; --oc-yellow: #ffd60a; --oc-green: var(--oc-ok);
+  --oc-glass: var(--oc-glass-panel, rgba(44, 46, 44, 0.78));
+  --oc-glass-edge: inset 0 0 0 0.5px rgba(var(--oc-ink-rgb), 0.2);
+}
+
+.oc-dock-orb { position: absolute; transform-origin: 50% 100%; cursor: default; z-index: 3; }
+.oc-dock-orb .oc-planet { position: absolute; left: 0; top: 0; }
+/* A planet that left the Dock for a column: out of sight where it stood, like a crossing (L1 crossing.ts). */
+.oc-dock-ghost {
+  position: absolute; z-index: 3; pointer-events: none; transform-origin: 50% 50%;
+  animation: oc-dock-ghost-out 0.16s ease-out forwards;
+}
+.oc-dock-ghost .oc-planet { position: absolute; left: 0; top: 0; }
+@keyframes oc-dock-ghost-out {
+  from { opacity: var(--v, 1); transform: none; }
+  to { opacity: 0; transform: scale(0.8); }
+}
+
+/* A Dock planet's "+" (new sidechat, L3's SidechatMoons + sidechat.css) is no longer an instant hover effect
+   (PLAN-S3001 §A; director round 2): it shows with the Q-peek hint once the hover counts and leaves with it. The hint's
+   frames write data-plus and --qp-plus (0..1) on the orb (QPeek.tsx); no transition, the hint's own curve is the
+   motion. Keyboard focus still shows it (L3's :focus-visible rule). */
+.oc-dock-orb[data-dock-orb] > .oc-planet.oc-planet--dock > .oc-sc-new-moon {
+  visibility: hidden; opacity: 0; scale: 0.5; transition: none;
+}
+.oc-dock-orb[data-dock-orb][data-plus] > .oc-planet.oc-planet--dock > .oc-sc-new-moon {
+  visibility: visible; opacity: var(--qp-plus, 0); scale: calc(0.5 + 0.5 * var(--qp-plus, 0));
+}
+.oc-dock-orb[data-dock-orb] > .oc-planet.oc-planet--dock > .oc-sc-new-moon:focus-visible { visibility: visible; opacity: 1; scale: 1; }
+
+/* Badges sit on the orb's own corner and scale with it (M45). */
+.oc-dock-badge {
+  position: absolute; right: -3px; top: -3px; z-index: 4; min-width: 14px; height: 14px; padding: 0 3px;
+  box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center;
+  font: 700 8.5px/1 var(--oc-font); pointer-events: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+/* S3002-02 (board 1): the live activity's ring on the planet's shoulder while its Tide is folded: the 14 px ring on a
+   20 px disc of the island glass (board: left 888 / top 754 on a 36 px planet at 864 / 756, i.e. 2 px past the corner);
+   it comes in once (0.18 s, scale .6 -> 1). */
+.oc-dock-activity {
+  position: absolute; right: -2px; top: -2px; z-index: 4; width: 14px; height: 14px; pointer-events: none;
+  animation: oc-dock-activity-in 0.18s cubic-bezier(0.26, 1.1, 0.42, 1) both;
+}
+.oc-dock-activity::before {
+  content: ''; position: absolute; inset: -3px; border-radius: 50%;
+  background: var(--oc-glass-island); box-shadow: inset 0 0 0 0.5px rgba(var(--oc-ink-rgb), 0.26), 0 1px 3px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+}
+.oc-dock-activity.left { right: auto; left: -2px; }
+.oc-dock-activity .oc-la-ring { position: relative; }
+@keyframes oc-dock-activity-in { from { opacity: 0; transform: scale(0.6); } }
+@media (prefers-reduced-motion: reduce) { .oc-dock-activity { animation: none; } }
+.oc-tone-red { background: var(--oc-red); color: #fff; }
+.oc-tone-yellow { background: var(--oc-yellow); color: #111; }
+.oc-tone-blue { background: var(--oc-accent); color: var(--oc-on-accent); }
+.oc-tone-green { background: var(--oc-green); color: #111; }
+.oc-tone-grey { background: rgba(var(--oc-ink-rgb), 0.3); color: #111; }
+
+/* ---------- Q-peek hint (S3001-02, QPeek.tsx) ----------
+   Board Main.dc.html, variant "mini": 280 wide, padding 14/16/12, gap 8; planet 30; capsule 4/11 at 12 semibold;
+   older line 12.5 at .46, newest 13.5 semibold at .9; hint 11.5 at .55 with a 10.5 key cap (border .28, 2 px bottom).
+   Its glass is the shared .oc-peek-glass below (W5-26): the root only takes a transform; the body fades on its own and
+   takes the scan's blur. */
+.oc-overlays > .oc-qpeek { pointer-events: none; z-index: 1; }
+.oc-qpeek { position: absolute; left: 0; top: 0; width: 280px; box-sizing: border-box; visibility: hidden; will-change: transform; }
+/* W5-26 (S3002-07, board 7): the one glass of the Q peek and the full Peek, owned by peekMorph.ts, which writes its
+   box, its mask (a feathered ellipse within two feathered walls), its washes and its blur every frame it moves. It is
+   Peek's material (.oc-overlay-backdrop) and stands in #oc-overlays outside both cards (rule 6), under them (the cards
+   come after it at the same z-index) and over the rest of the overlay layer, as the cards' own halos did. */
+.oc-overlays > .oc-peek-glass {
+  left: 0; top: 0; z-index: 1; pointer-events: none; visibility: hidden; transform-origin: 0 0;
+  -webkit-mask-composite: source-in, source-in, source-in; mask-composite: intersect, intersect, intersect;
+}
+.oc-qpeek-body {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 16px 12px;
+  text-align: center; opacity: 0; will-change: opacity, filter;
+}
+.oc-qpeek-planet { position: relative; flex: none; width: 30px; height: 30px; }
+.oc-qpeek-planet .oc-planet { position: absolute; left: 0; top: 0; }
+/* The status capsule is Peek's island, small (Peek.tsx .oc-peek-isl), so the hand-off to Peek reads as one capsule. */
+.oc-qpeek-cap {
+  display: flex; align-items: center; gap: 6px; max-width: 100%; box-sizing: border-box; padding: 4px 11px;
+  border-radius: 999px; font: 600 12px/16px var(--oc-font); color: var(--oc-fg); white-space: nowrap;
+  background: var(--oc-glass-island-hi, rgba(58, 60, 58, 0.86));
+  box-shadow: inset 0 0 0 0.5px rgba(var(--oc-ink-rgb), 0.24), inset 0 1px 1px rgba(var(--oc-ink-rgb), 0.12);
+}
+.oc-qpeek-cap-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.oc-qpeek-l1, .oc-qpeek-l2 { max-width: 100%; overflow: hidden; overflow-wrap: anywhere; }
+.oc-qpeek-l1 { font: 400 12.5px/16px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.46); white-space: nowrap; text-overflow: ellipsis; }
+.oc-qpeek-l2 {
+  font: 600 13.5px/18px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.9);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
+.oc-qpeek-l2.err { color: #ff8a80; }
+.oc-qpeek-l1[data-empty], .oc-qpeek-l2[data-empty] { display: none; }
+.oc-qpeek-hint {
+  display: flex; align-items: center; gap: 6px; margin-top: 4px; white-space: nowrap;
+  font: 400 11.5px/14px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.55);
+}
+.oc-qpeek-hint[data-empty] { display: none; }
+.oc-qpeek-key {
+  font: 500 10.5px/12px var(--oc-mono); padding: 2px 7px; border-radius: 6px; color: rgba(var(--oc-ink-rgb), 0.85);
+  border: 1px solid rgba(var(--oc-ink-rgb), 0.28); border-bottom-width: 2px;
+}
+
+/* Glass capsule hint, its text present from the first frame it shows (M08). The Dock's own tooltip was this until
+   S3001-02; the Split picker's hint and the split-refusal hint still use it. */
+.oc-overlays > .oc-dock-tip { pointer-events: none; }
+/* OrbSwitch02 .ob-hint on .oy-glass: radius 14, content 14 in / 6 down, 12/16 semibold title, 11/14 note. */
+.oc-dock-tip {
+  position: absolute; left: 0; top: 0; padding: 6px 14px 8px; border-radius: 14px; white-space: nowrap; text-align: left;
+  background: var(--oc-glass-island);
+  box-shadow: var(--oc-island-edge), var(--oc-island-depth);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  opacity: 0; transition: opacity 0.09s ease; will-change: transform, opacity;
+}
+.oc-dock-tip.on { opacity: 1; transition-duration: 0.12s; }
+/* S0201 (10th, CANDIDATES S0201-09-01): a backdrop blur at opacity 0 still costs a blur pass in every frame the window
+   draws, so a tip that has faded out is hidden after its fade (no visible change; as S0201-09 2e6f909). */
+.oc-dock-tip:not(.on) { visibility: hidden; transition: opacity 0.09s ease, visibility 0s linear 0.09s; }
+.oc-dock-tip-t { font: 600 12px/16px var(--oc-font); color: var(--oc-fg); }
+.oc-dock-tip-h { font: 500 11px/14px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.45); }
+/* The pill grows with its words (macOS: title width + 28) and stays 12 pt inside the window (DockOrbs placeTip). A line
+   longer than that room wraps between words, never cut (macOS has no rule for it: its pill would run off the left). */
+.oc-dock-tip { max-width: calc(100vw - 24px); box-sizing: border-box; }
+.oc-dock-tip-t, .oc-dock-tip-h { white-space: normal; overflow-wrap: normal; }
+
+/* ---------- Peek ---------- */
+.oc-overlays > .oc-peek { z-index: 1; }
+.oc-peek {
+  --peek-rise: 0px;
+  --peek-feather: 84px; /* macOS PeekHalo.outer */
+  --peek-dock-feather: 18px;
+  position: absolute; box-sizing: border-box; padding: 30px clamp(16px, 5vw, 32px) 40px;
+  bottom: var(--peek-bottom);
+  max-height: calc(var(--peek-room, 100vh) - var(--peek-rise));
+  translate: 0 calc(-1 * var(--peek-rise));
+  display: flex; flex-direction: column; align-items: stretch;
+}
+.oc-peek-brief { padding-inline: 16px; }
+.oc-peek-browser { padding-inline: clamp(16px, 8vw, 56px); }
+/* Its glass is .oc-peek-glass (above): 84 past the card left, right and top (a brief column's from the window's top, so
+   even a short Peek covers the whole brief above the Dock), 18 under it (the gap above the Dock: its controls stay
+   legible). peekMorph.ts fullShape(). */
+.oc-peek-planet { position: relative; flex: none; align-self: center; width: 44px; height: 44px; z-index: 2; }
+.oc-peek-isl {
+  position: relative; flex: none; align-self: center; margin-top: -6px; max-width: 280px; z-index: 1;
+  height: 27px; padding: 0 12px; box-sizing: border-box; border-radius: 14px; display: flex; align-items: center; gap: 6px;
+  font: 600 12px/16px var(--oc-font); color: var(--oc-fg); white-space: nowrap;
+  background: var(--oc-glass-island); box-shadow: var(--oc-island-edge), var(--oc-island-depth);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+}
+.oc-peek-isl-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* S3002-02 (W5-25, board 1): the Peek's title capsule is its conversation's live activity (PeekBody.tsx PeekCapsule).
+   The slot keeps the capsule's place in the Peek's column; the glass hangs from its top centre and opens into the
+   Pulse's bloom over the lines below (Pulse springs and content phases, written by its loop); nothing reflows. */
+.oc-peek-isl-slot { position: relative; flex: none; align-self: center; margin-top: -6px; height: 27px; z-index: 3; }
+.oc-peek-isl-slot > .oc-peek-isl {
+  position: absolute; left: 50%; top: 0; margin: 0; padding: 0; max-width: none; display: block; overflow: hidden;
+}
+.oc-peek-isl-c, .oc-peek-isl-b { position: absolute; left: 0; top: 0; width: max-content; transform-origin: 50% 0; }
+.oc-peek-isl-c { height: 27px; max-width: 280px; padding: 0 12px; box-sizing: border-box; white-space: nowrap; }
+.oc-peek-isl-row { height: 27px; display: flex; align-items: center; gap: 6px; }
+/* S0201-08 (C 0.2, the brief's island x .9, PeekBody PEEK_ISLAND): the goal rides as line two, a target and the goal's
+   one-liner (500 12/16, ink .62; the brief's: columns.css .oc-head-goal). Two lines: 248 x 45, radius 18 (written by the
+   capsule's loop); line one keeps the capsule's 27 band, line two 2 into it. Hovered with nothing running it opens to
+   the whole goal under a GOAL label (open 367 x 95 at least, the brief's 408 x 106 x .9; text 500 13/19 as the brief's). */
+.oc-peek-isl-slot.has-goal { height: 45px; }
+.oc-peek-isl:focus { outline: none; }
+.oc-peek-isl:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 2px; }
+.oc-peek-isl-c.has-goal { width: 248px; max-width: none; height: 45px; }
+.oc-peek-isl-c.has-goal .oc-peek-isl-row { justify-content: center; }
+.oc-peek-isl-c.has-goal .oc-peek-isl-t { flex: 0 1 auto; }
+.oc-peek-isl-goal {
+  margin-top: -2px; height: 16px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  font: 500 12px/16px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.62);
+}
+.oc-peek-goalfull {
+  width: var(--pk-goal-w, 335px); padding: 12px 16px 14px; display: flex; flex-direction: column; text-align: left;
+  white-space: normal;
+}
+.oc-peek-goal-eye {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font: 600 10.5px/14px var(--oc-font);
+  letter-spacing: 0.06em; color: rgba(var(--oc-ink-rgb), 0.45);
+}
+.oc-peek-goal-text {
+  font: 500 13px/19px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.88);
+  display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden;
+}
+.oc-peek-isl-b { opacity: 0; pointer-events: none; }
+.oc-peek-isl-b .l4n-row .oc-la-count { margin-left: 2px; }
+.oc-peek-isl-activity { flex: none; display: flex; align-items: center; gap: 6px; margin-left: 2px; }
+.oc-peek-lyrics-in > .oc-brief-peek { --oc-brief-size: 18px; --oc-brief-lh: 23px; }
+/* S0201-08 paging (user 12-02 20:3x): the body is the brief's lyric sheet (lyricSheet.ts places every block by
+   transform from the sheet's top line, PeekBody SHEET_TOP). The body asks for its whole height (PeekBody fit()) and
+   shrinks in the Peek's flex column (history > lines > lines-in > body) once the Peek is at its maximum: what it gets
+   is one screen. The sheet stacks its blocks LYRIC.gap (14) apart; a block's box ends 1 px above its words
+   (--pk-trim), so the words stand 13 apart, the Peek's whole-pixel gap (LYRIC.gap x .9). */
+.oc-peek-lyrics-in > .oc-brief-peek {
+  position: relative; flex: 0 1 auto; min-height: 0; overflow: hidden;
+  /* PeekBody SHEET_FOOT: what runs past the bottom line fades out over the last 12 px. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 12px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 12px), transparent);
+}
+.oc-brief-peek .oc-peek-sheet { position: absolute; left: 0; right: 0; height: 0; overflow: visible; }
+.oc-brief-peek .oc-bw { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+.oc-brief-peek .oc-bw > .oc-bl { margin-bottom: var(--pk-trim, -1px); }
+/* Whole-pixel blocks on the 1x screen: the brief's derived line heights (Original 23 / 26 and the user's 21 / 26 of the
+   lyric's) rounded to whole pixels in the Peek, so every block and every gap between them lands on a pixel. */
+.oc-brief-peek .oc-bl.ly.orig .oc-bl-text { line-height: round(calc(var(--oc-brief-lh, 23px) * 23 / 26), 1px); }
+.oc-brief-peek .oc-bl.ly.me .oc-bl-text { line-height: round(calc(var(--oc-brief-lh, 23px) * 21 / 26), 1px); }
+.oc-brief-peek .oc-peek-new {
+  all: unset; position: absolute; left: 50%; bottom: 8px; translate: -50% 0; z-index: 2; cursor: default;
+  height: 26px; padding: 0 12px; border-radius: 13px; display: flex; align-items: center; gap: 6px; box-sizing: border-box;
+  font: 500 12px/1 var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.9); white-space: nowrap;
+  background: var(--oc-glass-island, rgba(40, 44, 50, 0.7)); box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.12);
+}
+.oc-brief-peek .oc-peek-new:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 2px; }
+.oc-brief-peek .oc-cover { zoom: 0.9; }
+.oc-brief-peek .oc-cover .oc-cv-tag { font-size: calc(10.5px / 0.9); }
+.oc-brief-peek .oc-cover .oc-cv-hand { font-size: calc(11.5px / 0.9); line-height: calc(14px / 0.9); }
+.oc-brief-peek .oc-chead.full { height: 135px; margin-bottom: 11px; }
+.oc-brief-peek .oc-chead.full .oc-cw { height: 135px; border-radius: 13px; }
+.oc-brief-peek .oc-chead.mini { height: 22px; }
+.oc-brief-peek .oc-chead.mini .oc-cw { width: 43px; height: 16px; border-radius: 4px; }
+.oc-chev { color: rgba(var(--oc-ink-rgb), 0.55); font-weight: 500; margin-left: 2px; }
+.oc-dots { color: rgba(var(--oc-ink-rgb), 0.55); letter-spacing: 1px; font-weight: 700; }
+.oc-mark {
+  flex: none; width: 14px; height: 14px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center;
+  font: 800 9px/1 var(--oc-font);
+}
+.oc-peek-history {
+  position: relative; flex: 0 1 auto; min-height: 0; margin-top: 16px;
+  display: flex; flex-direction: column;
+  /* The older-edge band (W5-16) moves the lyrics down; they never slide over the reply below. */
+  overflow-y: clip;
+}
+.oc-peek-lyrics {
+  /* S0201-08: no scrolling; the sheet turns a screen at a time (PeekBody). */
+  overflow: hidden; min-height: 0; display: flex; flex-direction: column;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20px); mask-image: linear-gradient(to bottom, transparent, #000 20px);
+}
+.oc-peek-lyrics-in { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.oc-peek-lyrics-in > :not(.oc-brief-peek) { flex: none; }
+.oc-ly { font: 700 18px/23px var(--oc-font-display); letter-spacing: -0.2px; color: var(--oc-fg); overflow-wrap: anywhere; }
+.oc-ly.old { opacity: 0.34; }
+.oc-ly.user { text-align: right; opacity: 0.34; }
+.oc-ly.err { color: #ff8a80; }
+.oc-ly-note { font: 500 11px/14px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.45); margin-bottom: -4px; }
+.oc-ly-status { align-self: flex-start; margin-top: 2px; font: 600 12px/16px var(--oc-font); background: none !important; }
+.oc-ly-status.oc-tone-red { color: var(--oc-red); }
+.oc-ly-status.oc-tone-yellow { color: var(--oc-yellow); }
+.oc-ly-status.oc-tone-green { color: var(--oc-green); }
+.oc-ly-status.oc-tone-grey, .oc-ly-status.oc-tone-blue { color: rgba(var(--oc-ink-rgb), 0.55); }
+.oc-peek-reply-area { position: relative; flex: none; margin-top: 14px; z-index: 1; }
+.oc-peek-reply-area .oc-core-write-feedback { position: static; margin-bottom: 8px; box-sizing: border-box; }
+.oc-peek-reply {
+  position: relative; height: 32px; border-radius: 16px;
+  display: flex; align-items: center; padding: 0 3px 0 14px; box-sizing: border-box;
+  background: var(--oc-glass-field); box-shadow: var(--oc-field-edge);
+  transition: background-color 0.12s ease;
+}
+.oc-peek-reply.focus { background: var(--oc-glass-field-focus, rgba(44, 45, 44, 0.92)); }
+.oc-peek-reply input {
+  all: unset; flex: 1; min-width: 0; font: 400 13px/18px var(--oc-font); color: var(--oc-fg); cursor: text; user-select: text;
+}
+.oc-peek-reply input::placeholder { color: rgba(var(--oc-ink-rgb), 0.45); }
+.oc-peek-send {
+  flex: none; width: 26px; height: 26px; border: 0; padding: 0; border-radius: 13px; display: flex; align-items: center;
+  justify-content: center; color: var(--oc-on-accent); background: var(--oc-accent); cursor: default;
+}
+.oc-peek-send:disabled { opacity: 0.45; }
+/* Opening: halo, planet and island together on one curve, then lyrics (+60 ms) and reply (+90 ms). The halo is never a
+   blur with nothing in it (L4 EXPLORE-L4: it led the island's words by 40-60 ms when the island came 30 ms later), and
+   it still leads the lyrics by 60 ms, so they land on blur, not on the column's sharp words. Glass pieces never take a
+   filter. */
+.oc-pk-in { animation: oc-pk-in 0.16s ease backwards; }
+.oc-pk-in2 { animation: oc-pk-in-glass 0.16s ease backwards; }
+.oc-pk-in3 { animation: oc-pk-in 0.16s ease 0.06s backwards; }
+.oc-pk-in4 { animation: oc-pk-in-glass 0.16s ease 0.09s backwards; }
+/* Closing: halo and content fade out together (0.1 s). macOS lets the halo outlive the content by 60 ms; here that
+   showed as an empty blur for 40-60 ms at full strength (L4 EXPLORE-L4, every seed: "glass 1.00" with no words). */
+.oc-overlays > .oc-peek.out { pointer-events: none; }
+.oc-peek.out .oc-pk-in, .oc-peek.out .oc-pk-in2, .oc-peek.out .oc-pk-in3, .oc-peek.out .oc-pk-in4 { opacity: 0; transition: opacity 0.1s ease; }
+/* W5-26: while peekMorph.ts draws the pieces (Q ⇄ full, data-morph="run") their own opening animations and fades
+   stand aside; once it has handed them over ("done") only the opening animations do (they are already in). */
+.oc-peek[data-morph] :is(.oc-pk-in, .oc-pk-in2, .oc-pk-in3, .oc-pk-in4) { animation: none; }
+.oc-peek[data-morph="run"] :is(.oc-pk-in, .oc-pk-in2, .oc-pk-in3, .oc-pk-in4, .oc-peek-lyrics-in > *, .oc-chev) {
+  transition: none !important; }
+/* Shrinking back to the Q peek the card is already .out: its containers stay shown, the morph fades their pieces. */
+.oc-peek.out[data-morph="run"] :is(.oc-pk-in, .oc-pk-in2, .oc-pk-in3, .oc-pk-in4) { opacity: 1; }
+@keyframes oc-fade-in { from { opacity: 0; } }
+@keyframes oc-pk-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+@keyframes oc-pk-in-glass { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+
+/* ---------- Orb menu ---------- */
+.oc-menu {
+  position: absolute; min-width: 214px; padding: 5px; box-sizing: border-box; border-radius: 12px; outline: none;
+  background: var(--oc-glass); box-shadow: var(--oc-glass-edge), 0 14px 36px rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4);
+  opacity: 0; transform: scale(0.96);
+}
+.oc-menu.on { opacity: 1; transform: none; transition: opacity 0.12s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
+/* Closing: a macOS menu's fade, opacity only, and clicks already go to what is under it. */
+.oc-menu.out { opacity: 0; transition: opacity 0.12s ease-out; pointer-events: none; }
+.oc-menu-h { display: flex; align-items: center; gap: 7px; height: 24px; padding: 0 9px; font: 600 12px/16px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.55); white-space: nowrap; overflow: hidden; }
+.oc-menu-h .oc-planet { flex: none; }
+.oc-menu-ht { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.oc-menu-sep { height: 1px; margin: 4px 9px; background: rgba(var(--oc-ink-rgb), 0.1); }
+.oc-menu-row {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; height: 24px; padding: 0 9px;
+  border-radius: 7px; font: 400 13px/24px var(--oc-font); color: var(--oc-fg); white-space: nowrap; cursor: default;
+}
+.oc-menu-row.hot { background: var(--oc-accent); color: var(--oc-on-accent); }
+.oc-menu-row:disabled { color: rgba(var(--oc-ink-rgb), 0.3); }
+/* A row with a second line saying why it is off (Open in Split: "Needs a wider window"), as L1's column header menu. */
+.oc-menu-row.two { height: auto; padding-top: 3px; padding-bottom: 4px; }
+.oc-menu-row.two .oc-menu-l { display: flex; flex-direction: column; line-height: 18px; }
+.oc-menu-d { font: 500 11px/14px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.45); }
+.oc-menu-row:disabled .oc-menu-d { color: rgba(var(--oc-ink-rgb), 0.22); }
+.oc-menu-k { margin-left: auto; font-size: 12px; color: rgba(var(--oc-ink-rgb), 0.4); }
+.oc-menu-row.hot .oc-menu-k { color: rgba(var(--oc-ink-rgb), 0.75); }

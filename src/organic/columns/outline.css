@@ -1,0 +1,76 @@
+
+/* The layer: empty at rest. Each column's pieces sit at the window's origin and are placed by transforms only. */
+.oc-ol-layer { contain: strict; }
+.oc-ol-col {
+  --ol-ink: rgba(var(--oc-ink-rgb), .26);
+  position: absolute; left: 0; top: 0; width: 0; height: 0;
+}
+.oc-ol-col i { position: absolute; display: block; }
+/* The two channels outline.ts fades on the compositor: s (silhouettes and stand-ins), f (the frame). */
+.oc-ol-f, .oc-ol-s { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; will-change: opacity; }
+.oc-ol-side, .oc-ol-hclip, .oc-ol-hstrip, .oc-ol-bclip, .oc-ol-bars, .oc-ol-form, .oc-ol-std, .oc-ol-end, .oc-ol-dclip,
+.oc-ol-dstrip, .oc-ol-words, .oc-ol-row {
+  position: absolute; left: 0; top: 0;
+}
+.oc-ol-side, .oc-ol-hclip, .oc-ol-hstrip, .oc-ol-bclip, .oc-ol-bars, .oc-ol-end, .oc-ol-dclip, .oc-ol-dstrip,
+.oc-ol-words, .oc-ol-row { will-change: transform; }
+.oc-ol-hclip, .oc-ol-bclip, .oc-ol-dclip { overflow: hidden; }
+
+.oc-ol-cn { width: 18px; height: 18px; box-sizing: border-box; border: 1.5px solid var(--ol-ink); }
+.oc-ol-side.l > .tl { left: 6px; top: 6px; border-right: 0; border-bottom: 0; border-top-left-radius: 18px; }
+.oc-ol-side.l > .bl { left: 6px; border-right: 0; border-top: 0; border-bottom-left-radius: 18px; }
+.oc-ol-side.r > .tr { left: -24px; top: 6px; border-left: 0; border-bottom: 0; border-top-right-radius: 18px; }
+.oc-ol-side.r > .br { left: -24px; border-left: 0; border-top: 0; border-bottom-right-radius: 18px; }
+/* Upright edges from y 24 to the bottom - 24: 6 px line, 6 px gap, centred on the edge. */
+.oc-ol-ev {
+  top: 24px; width: 1.5px;
+  background: linear-gradient(to bottom, transparent 3px, var(--ol-ink) 3px, var(--ol-ink) 9px, transparent 9px)
+    center / 1.5px 12px repeat-y;
+}
+.oc-ol-side.l > .oc-ol-ev { left: 6px; }
+.oc-ol-side.r > .oc-ol-ev { left: -7.5px; }
+/* Top and bottom straights: one fixed strip from the anchored end (3 px gap, then 6 px line), cut by its window. */
+.oc-ol-hstrip > i, .oc-ol-dstrip > i {
+  left: 0; width: 100%; height: 1.5px;
+  background: linear-gradient(to right, transparent 3px, var(--ol-ink) 3px, var(--ol-ink) 9px, transparent 9px)
+    0 0 / 12px 1.5px repeat-x;
+}
+.oc-ol-col[data-anchor="right"] .oc-ol-hstrip > i {
+  background: linear-gradient(to left, transparent 3px, var(--ol-ink) 3px, var(--ol-ink) 9px, transparent 9px)
+    100% 0 / 12px 1.5px repeat-x;
+}
+.oc-ol-hstrip > .t { top: 6px; }
+.oc-ol-dstrip > .t { top: 0; }
+
+.oc-ol-form > i, .oc-ol-row > i { display: block; }
+
+.oc-ol-std:not(.comp) > .oc-ol-end { box-sizing: border-box; border: 1.5px solid var(--ol-ink); }
+.oc-ol-std:not(.comp) > .oc-ol-end.l { border-right: 0; }
+.oc-ol-std:not(.comp) > .oc-ol-end.r { border-left: 0; }
+.oc-ol-std.comp > .oc-ol-end > .arc { left: 0; top: 0; box-sizing: border-box; border: 1.5px solid var(--ol-ink); }
+.oc-ol-std.comp > .oc-ol-end.l > .arc { border-right: 0; }
+.oc-ol-std.comp > .oc-ol-end.r > .arc { border-left: 0; }
+/* The composer's words: ＋ (14 px circle), the placeholder (48 x 8) at its left end; the model chip (64 x 8) and send
+   (30 px circle) at its right end. */
+.oc-ol-std.comp .plus {
+  left: 17px; width: 14px; height: 14px; border-radius: 50%; background: rgba(var(--oc-ink-rgb), .10);
+}
+.oc-ol-std.comp .ph {
+  left: 44px; width: 48px; height: 8px; border-radius: 4px; background: rgba(var(--oc-ink-rgb), .08);
+}
+.oc-ol-std.comp .chip {
+  left: -89px; width: 64px; height: 8px; border-radius: 4px; background: rgba(var(--oc-ink-rgb), .08);
+}
+.oc-ol-std.comp .send {
+  left: -15px; width: 30px; height: 30px; border-radius: 50%; background: rgba(var(--oc-ink-rgb), .07);
+}
+
+/* The moving columns' parts while outline.ts animates their opacity: no transition of their own meanwhile (a running
+   transition outranks an animation in the cascade), so each frame shows exactly the design's curve. */
+[data-ol] { transition: none !important; }
+
+[data-ol-hide] { visibility: hidden !important; }
+[data-ol-hide] .oc-col-hit { visibility: visible !important; }
+/* Focus lives through the outline: Chromium takes focus away from an element that turns visibility: hidden, so the
+   composer's editor stays visible to focus under its hidden glass, at opacity 0 (nothing of it is drawn). */
+[data-ol-hide] textarea { visibility: visible !important; opacity: 0 !important; }

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+out/
+runs/
+*.log
+.vite/
+.claude/settings.local.json
+
+.DS_Store
+tsconfig.tsbuildinfo
+# tools/pack/scan-personal.py: your own words to scan dist builds for (one `class word` per line)
+tools/pack/personal-words.local.txt
+
+# S0402-05: python-build-standalone archives and trees (tools/pack/fetch-python.mjs), never committed
+vendor/

@@ -1,0 +1,139 @@
+/* Debug panel and dev harness (L3). Plain and tidy; opaque, so it never depends on what is under it. */
+.ocd-panel {
+  position: fixed;
+  z-index: 1000;
+  top: 44px;
+  width: 292px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  padding: 8px 10px 10px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #1f1f1f;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  font-family: var(--oc-font);
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.86);
+  -webkit-app-region: no-drag;
+  user-select: none;
+}
+.ocd-panel.right { right: 12px; }
+.ocd-panel.left { left: 12px; }
+.ocd-panel::-webkit-scrollbar { width: 8px; }
+.ocd-panel::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 4px; }
+.ocd-head { display: flex; align-items: center; gap: 6px; height: 26px; }
+.ocd-title { font-weight: 700; font-size: 13px; }
+.ocd-keys { margin-left: auto; color: rgba(255, 255, 255, 0.38); font-size: 11px; }
+.ocd-icon {
+  all: unset; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 6px; color: rgba(255, 255, 255, 0.6); font-size: 14px; cursor: default;
+}
+.ocd-icon:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.ocd-sec { margin: 10px 0 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.45); text-transform: uppercase; }
+.ocd-row { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
+.ocd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
+.ocd-btn {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.075);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  text-align: center;
+  cursor: default;
+}
+.ocd-btn:hover { background: rgba(255, 255, 255, 0.13); }
+.ocd-btn:active { background: rgba(255, 255, 255, 0.18); }
+.ocd-btn:focus-visible { outline: 2px solid #3478f6; outline-offset: 1px; }
+.ocd-btn.strong { background: #3478f6; color: #fff; font-weight: 600; }
+.ocd-btn.strong:hover { background: #4b88f7; }
+.ocd-btn.on { background: rgba(255, 214, 10, 0.22); color: #ffe27a; }
+.ocd-btn.wide { flex: 1; }
+.ocd-check { display: inline-flex; align-items: center; gap: 6px; }
+.ocd-check input { margin: 0; accent-color: #3478f6; }
+.ocd-every { color: rgba(255, 255, 255, 0.5); }
+.ocd-num {
+  width: 44px; height: 22px; box-sizing: border-box; padding: 0 6px; border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12); background: #161616; color: #fff; font: inherit;
+}
+.ocd-label { color: rgba(255, 255, 255, 0.55); flex: none; }
+.ocd-select {
+  flex: 1; min-width: 0; height: 26px; box-sizing: border-box; padding: 0 6px; border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12); background: #161616; color: #fff; font: inherit; color-scheme: dark;
+}
+.ocd-state { display: flex; flex-direction: column; gap: 2px; font-family: var(--oc-mono); font-size: 11px; line-height: 15px; }
+.ocd-state-row { display: flex; flex-wrap: wrap; gap: 0 8px; color: rgba(255, 255, 255, 0.62); }
+.ocd-id { color: #fff; font-weight: 700; }
+.ocd-run.running { color: #7db4ff; }
+.ocd-run.waiting { color: #ffd60a; }
+.ocd-run.failed { color: #ff6b61; }
+.ocd-run.done { color: #4ae672; }
+.ocd-run.cancelled { color: rgba(255, 255, 255, 0.5); }
+.ocd-flag { color: #ffd479; }
+.ocd-log { font-family: var(--oc-mono); font-size: 11px; line-height: 15px; color: rgba(255, 255, 255, 0.55); }
+.ocd-core-info { margin: 4px 0; }
+.ocd-core-info div { display: flex; justify-content: space-between; gap: 8px; }
+.ocd-core-info dt { color: rgba(255, 255, 255, 0.55); }
+.ocd-core-info dd { margin: 0; }
+.ocd-core-sessions { margin-top: 6px; }
+.ocd-core-sessions pre {
+  max-height: 180px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  font-family: var(--oc-mono);
+  font-size: 11px;
+}
+
+.ocd-jobs { margin-top: 6px; }
+.ocd-jobs summary { padding: 3px 0; cursor: pointer; font-weight: 600; }
+.ocd-jobs-home, .ocd-job, .ocd-jobs-state {
+  margin: 5px 0 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.035);
+  overflow-wrap: anywhere;
+}
+.ocd-jobs-home dt, .ocd-job dt, .ocd-jobs-state { color: rgba(255, 255, 255, 0.65); }
+.ocd-jobs-home dd, .ocd-job dd { margin: 0; min-width: 0; }
+.ocd-jobs-home code { display: block; font-family: var(--oc-mono); font-size: 11px; user-select: text; }
+.ocd-jobs-list { list-style: none; margin: 0; padding: 0; }
+.ocd-job-name { font-weight: 600; }
+.ocd-job dl { margin: 4px 0 0; }
+.ocd-job dl div { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 6px; margin-top: 3px; }
+.ocd-job dd { user-select: text; }
+
+/* ---- Harness (dev only) ---- */
+.och-root {
+  position: fixed; inset: 0; z-index: 900;
+  /* Same canvas as main's .oc-window (macOS Look.swift washes), so panels are judged on the real background. */
+  background:
+    radial-gradient(circle calc(max(100vw, 100vh) * 0.75) at 100% 0%, rgba(87, 194, 122, 0.13), rgba(87, 194, 122, 0) 100%),
+    radial-gradient(circle calc(max(100vw, 100vh) * 0.80) at 0% 100%, rgba(59, 175, 194, 0.10), rgba(59, 175, 194, 0) 100%),
+    #1e1e1e;
+}
+.och-tag { position: absolute; left: 12px; top: 10px; font-size: 11px; color: rgba(255, 255, 255, 0.3); }
+.och-sep { position: absolute; width: 1px; background: rgba(255, 255, 255, 0.08); }
+.och-title {
+  position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 14px;
+  font-size: 12px; font-weight: 600; background: rgba(255, 255, 255, 0.08); white-space: nowrap; overflow: hidden;
+}
+.och-body { position: absolute; }
+.och-bar {
+  position: absolute; box-sizing: border-box; display: flex; align-items: center; padding: 0 18px; border-radius: 24px;
+  background: rgba(40, 41, 40, 0.92); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+}
+.och-input { all: unset; flex: 1; font-size: 13px; color: #fff; user-select: text; }
+.och-input::placeholder { color: rgba(255, 255, 255, 0.38); }
+.och-reply { font-size: 13px; color: rgba(255, 255, 255, 0.38); }

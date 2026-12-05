@@ -1,0 +1,141 @@
+/* Drag layer (L4). 1 CSS px = 1 board pt. Everything that moves is written by DragController each frame
+   (transform, size, opacity); nothing here animates on its own. Numbers: DragMakeWay02 / OrbTrash (drag*.css, orbs02.css). */
+
+:root {
+  /* Floating glass, the boards' .oy-glass. */
+  --l4-glass-bg: var(--oc-glass-island);
+  --l4-glass-edge: var(--oc-island-edge);
+  --l4-glass-drop: var(--oc-island-depth);
+  --l4-glass-blur: blur(14px) saturate(1.4);
+  /* Panels and tips, the boards' .oy-panel / menu glass. */
+  --l4-panel-bg: var(--oc-glass-panel, rgba(44, 46, 44, 0.78));
+  --l4-panel-edge: inset 0 0 0 0.5px rgba(var(--oc-ink-rgb), 0.2);
+  --l4-panel-drop: 0 14px 36px rgba(0, 0, 0, 0.5);
+  --l4-panel-blur: blur(24px) saturate(1.4);
+  --l4-red: #ff453a;
+  --l4-accent: var(--oc-accent);
+  --l4-ink: rgba(var(--oc-ink-rgb), 0.92);
+  --l4-l2: rgba(var(--oc-ink-rgb), 0.62);
+}
+
+/* No z-index, filter, opacity or transform here: children stack in the window and their glass sees the real content. */
+.l4-root { position: absolute; inset: 0; pointer-events: none; }
+
+.l4-glass {
+  background: var(--l4-glass-bg);
+  box-shadow: var(--l4-glass-edge), var(--l4-glass-drop);
+  -webkit-backdrop-filter: var(--l4-glass-blur);
+  backdrop-filter: var(--l4-glass-blur);
+}
+.l4-glass-panel {
+  background: var(--l4-panel-bg);
+  box-shadow: var(--l4-panel-edge), var(--l4-panel-drop);
+  -webkit-backdrop-filter: var(--l4-panel-blur);
+  backdrop-filter: var(--l4-panel-blur);
+}
+
+/* While carrying: on top of everything, catches the pointer so nothing underneath hovers (M42). */
+.l4-shield { position: absolute; inset: 0; z-index: 45; pointer-events: none; cursor: grabbing; }
+
+/* The carrier. Its box is the shape (a planet, or a bar closing into one); overflow clips the bar's words. */
+.l4-carrier {
+  position: absolute; left: 0; top: 0; z-index: 44; overflow: hidden; visibility: hidden; pointer-events: none;
+  will-change: transform, width, height;
+}
+.l4-carrier.l4-carrier-glass {
+  background: var(--l4-glass-bg);
+  box-shadow: var(--l4-glass-edge);
+  -webkit-backdrop-filter: var(--l4-glass-blur);
+  backdrop-filter: var(--l4-glass-blur);
+}
+.l4-carrier-words { position: absolute; left: 0; top: 0; will-change: transform, opacity, filter; }
+.l4-carrier-planet {
+  position: absolute; left: 0; top: 0; width: 56px; height: 56px; transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+/* Make way: a planet floating to the carried one's seat. Drawn at 56 and scaled to its seat. */
+.l4-float {
+  position: absolute; left: 0; top: 0; z-index: 42; width: 56px; height: 56px; transform-origin: 50% 50%;
+  visibility: hidden; pointer-events: none; will-change: transform;
+}
+
+
+/* Slot: where a bubble would land (Split segment / reorder placeholder), an outline with what lands there
+   (DragMakeWay02 .dr2-seg, .dr-slot; U27, U28, U29). */
+.l4-slot {
+  position: absolute; left: 0; top: 0; z-index: 41; box-sizing: border-box; overflow: hidden; visibility: hidden; opacity: 0;
+  box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.22); pointer-events: none;
+}
+.l4-slot-words {
+  position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; gap: 7px;
+  padding: 0 14px 0 12px; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--l4-l2);
+}
+.l4-slot-ring {
+  flex: none; width: 26px; height: 26px; border-radius: 13px; display: grid; place-items: center;
+  box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.3);
+}
+.l4-slot-ring > * { opacity: 0.55; }
+.l4-slot-mini { flex: none; display: grid; place-items: center; }
+.l4-slot-title { overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+
+/* Trash: 44 pt glass circle; red halo and tint when armed; the lid opens toward the planet. */
+.l4-halo {
+  position: absolute; left: 0; top: 0; z-index: 39; width: 44px; height: 44px; border-radius: 50%; visibility: hidden; opacity: 0;
+  box-shadow: 0 0 24px 6px var(--l4-red); pointer-events: none; will-change: transform, opacity;
+}
+.l4-trash { position: absolute; left: 0; top: 0; z-index: 40; width: 44px; height: 44px; border-radius: 50%; visibility: hidden; pointer-events: none; overflow: hidden; }
+.l4-trash-tint { position: absolute; inset: 0; border-radius: inherit; background: var(--l4-red); opacity: 0; }
+.l4-trash-glyph { position: absolute; top: calc(50% - 11px); width: 22px; height: 22px; }
+.l4-trash-can, .l4-trash-lid { position: absolute; inset: 0; color: rgba(var(--oc-ink-rgb), 0.88); }
+.l4-trash-can svg, .l4-trash-lid svg { display: block; }
+.l4-trash-lid { transform-origin: 18px 6px; }
+
+/* First-time tip: the body and tail share one glass cutout and edge. */
+/* Below the trash (z 40): it grows out from behind the trash and shrinks back under it, so the can stays on top. */
+.l4-bubble { position: absolute; left: 0; top: 0; z-index: 39; visibility: hidden; pointer-events: none; box-shadow: none; }
+.l4-bubble-edge { display: block; width: 100%; height: 100%; fill: none; stroke: rgba(var(--oc-ink-rgb), 0.2); }
+.l4-bubble-words {
+  position: absolute; left: 0; top: 0; z-index: 41; box-sizing: border-box; width: 288px; height: 114px; padding: 12px 14px;
+  pointer-events: none; visibility: hidden; transform-origin: top left;
+}
+.l4-bt { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--l4-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.l4-bb { margin-top: 2px; font-size: 12px; line-height: 17px; color: var(--l4-l2); }
+.l4-ba { display: flex; align-items: center; gap: 12px; margin-top: 8px; height: 26px; }
+.l4-bt, .l4-bb, .l4-ba { will-change: opacity, filter, transform; }
+
+.l4-btn {
+  all: unset; box-sizing: border-box; height: 26px; padding: 0 12px; border-radius: 13px; display: inline-flex; align-items: center;
+  font: 600 12px/16px var(--oc-font); color: var(--l4-ink); background: rgba(var(--oc-ink-rgb), 0.14); cursor: default;
+}
+.l4-btn:hover { background: rgba(var(--oc-ink-rgb), 0.2); }
+.l4-btn:focus-visible { outline: 2px solid var(--l4-accent); outline-offset: 2px; }
+.l4-link { all: unset; cursor: default; font: 500 12px/18px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.55); white-space: nowrap; }
+.l4-link:hover { color: rgba(var(--oc-ink-rgb), 0.85); }
+.l4-link:focus-visible { outline: 2px solid var(--l4-accent); outline-offset: 2px; border-radius: 4px; }
+
+/* Undo content sits inside the same glass as the drop target. */
+.l4-toast {
+  position: absolute; inset: 0;
+  white-space: nowrap; font: 500 12px/16px var(--oc-font); color: var(--l4-ink);
+  visibility: hidden; opacity: 0; pointer-events: none;
+}
+.l4-undo-contents {
+  position: absolute; inset: 0 0 0 auto; box-sizing: border-box; width: var(--l4-undo-width, 100%);
+  display: flex; align-items: center; gap: 8px; padding: 0 5px 0 36px;
+}
+.l4-undo-contents > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.l4-undo-contents > .l4-btn { flex: none; }
+.l4-undo-contents > .l4-btn:focus-visible { outline-offset: 1px; }
+
+/* Landing line (R13, landing.ts): macOS v1 LandingLine. The glow is SwiftUI's shadow radius 5 (a blur of ~10 in CSS)
+   at .45 of the accent. Drawn only: nothing in it is ever hit. */
+.l4-land { position: absolute; inset: 0; pointer-events: none; }
+.l4-land > div { position: absolute; left: 0; top: 0; display: none; pointer-events: none; will-change: transform, opacity; }
+.l4-land-line {
+  height: 4px; border-radius: 2px; background: rgb(var(--l4-accent));
+  box-shadow: 0 0 10px rgb(var(--l4-accent) / 0.45);
+}
+.l4-land-ring { box-sizing: border-box; border-radius: 50%; border: 1px solid rgb(var(--l4-accent)); }
+.l4-land-div { width: 2px; border-radius: 1px; background: rgb(var(--l4-accent)); }
+.l4-land-word { font: 600 11px/14px var(--oc-font); color: rgba(var(--oc-ink-rgb), 0.82); white-space: nowrap; }

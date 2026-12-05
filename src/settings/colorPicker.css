@@ -1,0 +1,97 @@
+/* W6-44: Canopy's colour picker, value for value (design/canopy/ds/canopy/components/bundle.css: .cn-cpick, its
+   "bubble with a tail" pass and the SVG-tail pass). It lives in .ocs-page (a portal), never inside .ocs-scroll, whose
+   mask would make it the backdrop root of the bubble's glass (ARCHITECTURE rule 6). */
+.ocs-cpick {
+  position: absolute; z-index: 70; width: 252px; padding: 12px; border-radius: 16px; display: flex;
+  flex-direction: column; gap: 10px; color: var(--label); font-size: 13px; line-height: 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 40%), var(--glass-popover);
+  -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 0.5px rgba(255, 255, 255, 0.2),
+    0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 14px 40px rgba(0, 0, 0, 0.45);
+}
+/* It grows out of the tail and shrinks back into it (transform-origin = the tail's tip, set inline). */
+.ocs-cpick.in { animation: ocs-bubble-in 0.34s cubic-bezier(.25, 1.35, .45, 1) both; }
+.ocs-cpick.out { animation: ocs-bubble-out 0.19s cubic-bezier(.5, 0, .75, 0) both; pointer-events: none; }
+@keyframes ocs-bubble-in { from { opacity: 0; transform: scale(0.2); } 60% { opacity: 1; } }
+@keyframes ocs-bubble-out { to { opacity: 0; transform: scale(0.25); } }
+
+.ocs-cp-head { display: flex; align-items: center; justify-content: space-between; }
+.ocs-cp-head b { font-size: 13px; line-height: 16px; font-weight: 600; }
+.ocs-page .ocs-cp-more { border: 0; padding: 0; background: none; font-size: 11px; color: var(--accent); }
+.ocs-cp-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0;
+  right: 12px; top: 12px; }
+
+.ocs-cp-sv {
+  position: relative; height: 150px; border-radius: 10px; touch-action: none; cursor: crosshair;
+  background: linear-gradient(to top, #000, rgba(0, 0, 0, 0)), linear-gradient(to right, #fff, var(--hue));
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.15);
+}
+.ocs-cp-knob {
+  position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 2.5px #fff, 0 0 0 3px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s cubic-bezier(.3, 1.5, .5, 1);
+}
+.dragging-sv .ocs-cp-knob { transform: scale(1.3); }
+.ocs-cp-hue {
+  position: relative; height: 14px; border-radius: 7px; touch-action: none;
+  background: linear-gradient(to right, #f00, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.2);
+}
+.ocs-cp-hknob {
+  position: absolute; top: -3px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 0 2.5px #fff, 0 2px 6px rgba(0, 0, 0, 0.45); transition: transform 0.15s cubic-bezier(.3, 1.5, .5, 1);
+}
+.dragging-hue .ocs-cp-hknob { transform: scale(1.25, 1.15); }
+
+.ocs-cp-row { display: flex; align-items: center; gap: 8px; }
+.ocs-cp-compare { display: inline-flex; flex: none; border-radius: 7px; overflow: hidden;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.25); }
+.ocs-cp-compare i { display: block; width: 26px; height: 24px; }
+.ocs-cp-compare i:first-child { cursor: pointer; }
+/* .cn-field-input.cn-mono: 12 px mono, left aligned (.ocs-field is the right-aligned number field). */
+.ocs-page .ocs-cp-hex { flex: 1 1 auto; width: auto; text-align: left; text-transform: uppercase;
+  font-family: var(--oc-mono); font-size: 12px; font-variant-numeric: normal; }
+
+.ocs-cp-sec { font-size: 11px; line-height: 14px; font-weight: 600; color: var(--label-secondary);
+  margin-bottom: -3px; }
+.ocs-cp-presets { display: flex; flex-wrap: wrap; gap: 7px; }
+.ocs-page .ocs-cp-sw { width: 20px; height: 20px; border: 0; padding: 0; border-radius: 50%;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.4); }
+.ocs-page .ocs-cp-sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--glass-popover), 0 0 0 3.5px var(--label); }
+
+/* The readability note (W6-44, OC Design 12-01): a swatch of the ink in use and one line, no raw hex. Canopy's warning
+   words (.ocs-row-detail.warn). */
+.ocs-cp-note { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.ocs-ink-note { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; line-height: 14px;
+  color: var(--status-orange); }
+.ocs-ink-swatch { flex: none; width: 11px; height: 11px; border-radius: 50%;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.45); }
+
+/* The tail: SVG, so it carries the bubble's rim and reads on any ground. */
+.ocs-cp-arrow {
+  position: absolute; top: -12px; width: 28px; height: 13px; margin-left: -14px; overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 -2px 3px rgba(0, 0, 0, 0.25));
+}
+.ocs-cp-arrow .t-fill { fill: color-mix(in srgb, #fff 5%, var(--glass-popover)); }
+.ocs-cp-arrow .t-rim { fill: none; stroke: rgba(255, 255, 255, 0.2); stroke-width: 1; }
+.ocs-cp-arrow.up { top: auto; bottom: -12px; transform: scaleY(-1);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25)); }
+.ocs-cp-arrow.up .t-fill { fill: var(--glass-popover); }
+
+/* Wells (Canopy .cn-well): a capsule button; a custom colour reads in the label colour, and the well of the open
+   picker carries an accent ring. */
+.ocs-page .ocs-well { border: 0; font-size: 12px; }
+.ocs-well.custom { color: var(--label); }
+.ocs-well:hover, .ocs-well[aria-expanded="true"] { filter: brightness(1.18); }
+.ocs-page .ocs-well[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--accent); }
+
+/* Custom accent (Canopy .cn-adot-custom): empty, a dashed ring with +; set, the colour with an eyedropper; chosen,
+   the ring of the other dots. */
+.ocs-adot.custom .ocs-i { font-size: 10px; }
+.ocs-adot.custom.set { background: var(--c); outline: none; color: #fff;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.3); }
+.ocs-adot.custom.set .ocs-i { font-size: 11px; filter: drop-shadow(0 0.5px 1px rgba(0, 0, 0, 0.5)); }
+.ocs-adot.custom[aria-checked="true"] { box-shadow: 0 0 0 2px var(--glass-sidebar), 0 0 0 4px var(--accent); }
+.ocs-adot.custom:hover { filter: brightness(1.15); }

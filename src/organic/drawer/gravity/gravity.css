@@ -1,0 +1,100 @@
+/* Drawer r3 journey layers (lane S0102-D4b). Ported from the merged board's engine CSS
+   (design/sprint-26120102/project/Drawer.dc.html v36: .dr-gblur, .dr-gridsvg, .dr-wblur, .dr-wellsvg, .dr-sun,
+   .dr-stext, .dr-saved, .dr-flash, .dr-note, .dr-arrow and their keyframes). Board z order kept inside the container:
+   grid blur 6 < grid 7 < wormhole blur 8 < wormhole 20 < sun 21 < words 22 < note 23. Colours follow the theme through
+   the --g-* inks journey.ts derives from D4a's --dr-* tokens (fallbacks = Canopy dark, the board's frozen values); gold,
+   red and amber are fixed and only take a darker edge on a light sky. No element here has opacity, filter or transform
+   on the container, so the blurs read the real content (rule 6). */
+.oc-overlays > .dr-g { position: fixed; inset: 0; pointer-events: none; }
+.dr-g-frame { position: absolute; left: 0; width: 0; height: 0; }
+.dr-g-frame > * { position: absolute; pointer-events: none; }
+
+/* the grid's blur: the quarter ellipse at the window's bottom-left (rx 330 / ry 150 → 470 / 420), only blur */
+.dr-g-gblur { left: -330px; top: 750px; width: 660px; height: 300px; border-radius: 50%; z-index: 6;
+  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  -webkit-mask: radial-gradient(closest-side, #000 0%, #000 66%, transparent 100%); mask: radial-gradient(closest-side, #000 0%, #000 66%, transparent 100%); }
+.dr-g-grid { z-index: 7; }
+/* the wormhole's own blur, under it once it is torn off the grid */
+.dr-g-wblur { left: 58px; top: 800px; width: 236px; height: 88px; z-index: 8;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  -webkit-mask: radial-gradient(ellipse at 50% 50%, #000 0%, #000 40%, transparent 72%); mask: radial-gradient(ellipse at 50% 50%, #000 0%, #000 40%, transparent 72%); }
+.dr-g-worm { z-index: 20; }
+/* m3: held back home in free mode, the home ring glows (releasing here resumes) */
+.dr-g-home { width: 55.4px; height: 55.4px; margin: -27.7px 0 0 -27.7px; border-radius: 50%; box-sizing: border-box; z-index: 20; opacity: 0;
+  box-shadow: inset 0 0 0 1.4px var(--g-acc, rgb(127,176,255)); filter: drop-shadow(0 0 5px var(--g-acc, rgb(127,176,255))); }
+
+/* the sun: above the wormhole and its blur in every mode (m2), under the words and the button */
+.dr-g-sun { width: 0; height: 0; z-index: 21; }
+.dr-g-sun .glow { position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,214,140,.55) 0%, rgba(255,179,64,.18) 45%, transparent 70%); }
+.dr-g-sun .core { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; border-radius: 50%; box-sizing: border-box;
+  background: radial-gradient(circle at 40% 35%, #fffbe8 0%, #ffe39a 40%, #ffb340 100%);
+  box-shadow: 0 0 16px rgba(255,190,90,.8), var(--g-sun-edge, 0 0 0 0 transparent); }
+@keyframes drgSunOutA { 0% { opacity: .28; transform: translateX(-182px) scale(.72); filter: blur(14px) brightness(.35); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes drgSunOutB { 0% { opacity: .28; transform: translateX(-182px) scale(.72); filter: blur(14px) brightness(.35); } 100% { opacity: 1; transform: none; filter: none; } }
+
+/* DRAG TO SAVE (text sweep in step with the rings) ⇄ FIX THE AMBER ORBIT(S) */
+.dr-g-stextw { width: 0; height: 12px; z-index: 22; }
+.dr-g-stextw span { position: absolute; left: 0; top: 0; transform: translateX(-50%); white-space: nowrap;
+  font: 600 10px/12px -apple-system, "SF Pro Text", system-ui, sans-serif; letter-spacing: .18em; }
+.dr-g-fix { color: var(--g-amber-tx, rgba(255,179,64,.92)); }
+.dr-g-stext {
+  background: linear-gradient(90deg, var(--g-dts, rgba(255,255,255,.52)) 0%, var(--g-dts, rgba(255,255,255,.52)) 40%, var(--g-gold-hi, #fff3d6) 50%,
+    var(--g-dts, rgba(255,255,255,.52)) 60%, var(--g-dts, rgba(255,255,255,.52)) 100%);
+  background-size: 300% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes drgShA { 0% { background-position: 100% 0; } 55% { background-position: 0% 0; } 100% { background-position: 0% 0; } }
+@keyframes drgShB { 0% { background-position: 100% 0; } 55% { background-position: 0% 0; } 100% { background-position: 0% 0; } }
+/* the midline spark (EditLayout r3): out of the button along the grid's midline into the left mouth, first 9 % of a pass */
+.dr-g-mlsvg { left: 0; top: 0; width: 900px; height: 900px; overflow: visible; z-index: 20; }
+.dr-g-mlsvg path { fill: none; stroke: var(--g-gold, #ffe2a8); stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: 12 60; stroke-dashoffset: 12px; opacity: 0; }
+.dr-g-mlA, .dr-g-mlB { animation-duration: var(--g-fp, 1500ms); animation-timing-function: linear; animation-iteration-count: 2; animation-fill-mode: both; }
+.dr-g-mlA { animation-name: drgMlA; } .dr-g-mlB { animation-name: drgMlB; }
+@keyframes drgMlA { 0% { stroke-dashoffset: 12px; opacity: 0; } 1.5% { opacity: .8; } 8.5% { stroke-dashoffset: -22px; opacity: .8; } 10.5% { stroke-dashoffset: -30px; opacity: 0; } 100% { stroke-dashoffset: -30px; opacity: 0; } }
+@keyframes drgMlB { 0% { stroke-dashoffset: 12px; opacity: 0; } 1.5% { opacity: .8; } 8.5% { stroke-dashoffset: -22px; opacity: .8; } 10.5% { stroke-dashoffset: -30px; opacity: 0; } 100% { stroke-dashoffset: -30px; opacity: 0; } }
+
+/* ✓ LAYOUT SAVED: the flattened wormhole becomes these words */
+.dr-g-saved { z-index: 22; display: flex; align-items: center; gap: 7px; transform: translate(-50%, -50%); white-space: nowrap; opacity: 0;
+  font: 600 11px/14px -apple-system, "SF Pro Text", system-ui, sans-serif; letter-spacing: .2em; color: var(--g-gold-tx, #ffe2a8); }
+.dr-g-saved svg { width: 13px; height: 13px; stroke: var(--g-gold-tx, #ffe2a8); fill: none; stroke-width: 1.8; }
+@keyframes drgSavedIn { 0% { opacity: 0; transform: translate(-50%,-50%) scale(1.6,.05); filter: blur(6px); letter-spacing: .6em; } 55% { opacity: 1; filter: blur(1px); }
+  100% { opacity: 1; transform: translate(-50%,-50%) scale(1,1); filter: none; letter-spacing: .2em; } }
+
+/* one-shot rings: the corona when the sun hides behind the button; a ring at home when the grid breaks or you leave */
+.dr-g-flash { width: 0; height: 0; z-index: 21; }
+.dr-g-flash i { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; box-sizing: border-box;
+  border: 1.5px solid var(--g-gold-ring, rgba(255,220,150,.9)); opacity: 0; }
+@keyframes drgRingOut { 0% { opacity: .95; transform: scale(.15); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes drgCorona { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
+
+@font-face { font-family: 'Caveat'; src: url('/fonts/caveat/Caveat-wght.ttf') format('truetype');
+  font-weight: 400 700; font-style: normal; font-display: block; }
+
+/* free mode: the handwritten note and its arrow at the red capsule's right end */
+.dr-g-note { position: absolute; left: 304px; top: 14px; z-index: 23; white-space: nowrap; pointer-events: none;
+  font: 600 23px/1 'Caveat', 'Bradley Hand', 'Segoe Print', cursive; color: var(--g-note, rgba(255,226,168,.94));
+  transform: rotate(-2.5deg); transform-origin: 0 50%; }
+.dr-g-arrow { position: absolute; left: 0; top: 0; width: 400px; height: 60px; overflow: visible; pointer-events: none; z-index: 23; }
+.dr-g-arrow path { fill: none; stroke: var(--g-note, rgba(255,226,168,.94)); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; }
+
+/* the well's static art (in D4a's [data-dr-well-slot], or at wellMouth() until then) */
+.dr-g-well { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; fill: none; stroke: var(--g-ui-line, #fff); }
+.dr-g-well path { stroke-width: .8; } .dr-g-well path.b { stroke-opacity: .12; } .dr-g-well path.f { stroke-opacity: .3; } .dr-g-well path.e { stroke-opacity: .37; }
+.dr-g-well ellipse { stroke-width: .9; }
+.dr-g-wellstub { position: absolute; width: 0; height: 0; z-index: 9; }
+
+/* ── test-only stand-ins (html[data-dr-stub], debug): D4a's list card and button; the 8th's copies hidden ── */
+:root[data-dr-stub] .oc-ll, :root[data-dr-stub] .oc-drawer-wrench, :root[data-dr-stub] .oc-band-ll, :root[data-dr-stub] .oc-band-sun,
+:root[data-dr-stub] .oc-band-wh-open, :root[data-dr-stub] .oc-band-wh-pinch, :root[data-dr-stub] .oc-band-wrench,
+:root[data-dr-stub] .oc-band-slide, :root[data-dr-stub] .oc-band-pullhint { visibility: hidden !important; }
+.dr-g-stubroot { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.dr-g-stubsky { display: none; position: absolute; inset: 0; background: var(--dr-space, #0a0d12); }
+:root[data-dr-stub-sky] .dr-g-stubsky { display: block; }
+.dr-g-stubcard { position: absolute; box-sizing: border-box; border-radius: 24px; opacity: 0; transition: opacity 300ms ease;
+  background: rgba(30,36,46,.84); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 20px 50px rgba(0,0,0,.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); }
+.dr-g-stubcard[data-open] { opacity: 1; transition: opacity 220ms ease; }
+.dr-g-stubcard[data-gone] { opacity: 0; transition: opacity 110ms ease; }
+.dr-g-stubll { position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: #1f6b4f;
+  display: flex; align-items: center; justify-content: center; font: 700 13px/1 -apple-system, "SF Pro Text", system-ui, sans-serif; color: #fff;
+  letter-spacing: .02em; touch-action: none; cursor: grab; pointer-events: auto; z-index: 30; will-change: transform;
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.2), 0 3px 10px rgba(0,0,0,.4); }

@@ -1,0 +1,248 @@
+/* Sidechat02: the carved pane shares the scene ground. The title and margin capsule use the board's glass. */
+.oc-sc-layer { position: absolute; inset: 0; pointer-events: none; z-index: 31; }
+
+.oc-sc-pane {
+  position: absolute; pointer-events: auto;
+  font-family: var(--oc-font);
+}
+.oc-sc-pane.overlay {
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--oc-bg) 94%, transparent) 54px, color-mix(in srgb, var(--oc-bg) 94%, transparent) calc(100% - 24px), transparent);
+}
+.oc-sc-pane.leave, .oc-sc-bar.leave { pointer-events: none; }
+.oc-sc-pane:not([data-placed]), .oc-sc-bar:not([data-placed]) { visibility: hidden; }
+.oc-bar-shape[data-sc-round-left] {
+  border-top-left-radius: var(--oc-sc-left-radius) !important;
+  border-bottom-left-radius: var(--oc-sc-left-radius) !important;
+}
+.oc-bar-shape[data-sc-round-right] {
+  border-top-right-radius: var(--oc-sc-right-radius) !important;
+  border-bottom-right-radius: var(--oc-sc-right-radius) !important;
+}
+
+.oc-sc-moon-flight, .oc-sc-filament { position: absolute; inset: 0; pointer-events: none; }
+.oc-sc-filament { width: 100%; height: 100%; color: var(--oc-sc-color); }
+.oc-sc-flight-moon {
+  all: unset; position: absolute; width: 36px; height: 36px; border-radius: 50%; visibility: hidden;
+  pointer-events: auto; cursor: default; z-index: 1;
+}
+.oc-sc-flight-moon:disabled { pointer-events: none; }
+.oc-sc-flight-moon:focus-visible, .oc-sc-orbit:focus-visible { outline: 2px solid var(--oc-sc-color); outline-offset: 2px; }
+.oc-sc-moon-ball {
+  position: absolute; inset: 0; display: block; overflow: hidden; border-radius: 50%; background: var(--oc-glass-moon, #3a3b3a);
+  box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .4), inset 0 1px 1px rgba(var(--oc-ink-rgb), .14), 0 2px 6px rgba(0,0,0,.4);
+}
+.oc-sc-moon-ball::before {
+  content: ""; position: absolute; inset: auto 0 0; height: var(--oc-sc-tide, 31%);
+  background: var(--oc-sc-color); opacity: .54;
+}
+.oc-sc-moon-ball::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .28);
+}
+.oc-sc-moon-glyph {
+  position: absolute; inset: 0; display: grid; place-items: center; color: var(--oc-sc-color); font-size: 17px;
+}
+/* S0102-10 (W6-17): the orbit itself is a transform animation from SidechatMoons.tsx (same path, same 14 s lap, held
+   while hovered or focused); offset-distance along offset-path ran on the main thread every display frame. */
+.oc-side-moon.oc-sc-orbit {
+  box-shadow: none;
+  animation: oc-sc-moon-birth .32s cubic-bezier(.22, 1, .36, 1) backwards;
+}
+.oc-sc-orbit::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
+.oc-sc-orbit[data-sc-in-flight] { visibility: hidden; pointer-events: none; }
+.oc-sc-new-moon {
+  position: absolute; left: calc(100% + 12px); top: 0; z-index: 2; display: grid; place-items: center;
+  width: 16px; height: 16px; border-radius: 50%; visibility: hidden; opacity: 0; scale: .5;
+  background: var(--oc-glass-moon, #3a3b3a); color: rgba(var(--oc-ink-rgb), .85); box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .35);
+  font: 13px/1 var(--oc-font); transition: opacity .14s ease, scale .17s cubic-bezier(.22,1,.36,1), visibility .14s;
+}
+.oc-planet:hover > .oc-sc-new-moon, .oc-sc-new-moon:focus-visible {
+  visibility: visible; opacity: 1; scale: 1;
+}
+.oc-sc-new-moon::after { content: ""; position: absolute; inset: -8px -5px -5px -16px; border-radius: 50%; }
+.oc-planet--dock > .oc-sc-new-moon { left: 50%; top: -21px; }
+.oc-planet--dock > .oc-sc-new-moon::after { inset: -5px -5px -8px; }
+@keyframes oc-sc-moon-birth {
+  from { opacity: 0; scale: .55; translate: var(--oc-sc-birth-from); }
+  75% { opacity: 1; scale: 1.06; translate: var(--oc-sc-birth-out); }
+}
+@keyframes oc-sc-birth { from { opacity: 0; scale: .2; } }
+@media (prefers-reduced-motion: reduce) { .oc-side-moon.oc-sc-orbit { animation: none; } }
+
+.oc-sc-cap, .oc-ask {
+  background: var(--oc-glass-island);
+  box-shadow: var(--oc-island-edge), var(--oc-island-depth);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+.oc-sc-cap {
+  position: absolute; left: 50%; transform: translateX(-50%); width: min(252px, calc(100% - 24px)); box-sizing: border-box;
+  display: flex; align-items: center; gap: 6px; padding: 0 4px 0 10px; border-radius: 14px; white-space: nowrap;
+  font-size: 12px; font-weight: 600; color: rgba(var(--oc-ink-rgb), .92);
+}
+.oc-sc-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.oc-sc-status { flex: none; font-size: 11px; font-weight: 500; color: rgba(var(--oc-ink-rgb), .55); }
+.oc-sc-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--oc-sc-color); opacity: .45; }
+.oc-sc-dot.running { opacity: 1; }
+.oc-sc-x {
+  all: unset; flex: none; width: 18px; height: 18px; border-radius: 9px; display: inline-flex; align-items: center;
+  justify-content: center; color: rgba(var(--oc-ink-rgb), 0.7); background: rgba(var(--oc-ink-rgb), 0.1); cursor: default;
+}
+.oc-sc-x:hover { background: rgba(var(--oc-ink-rgb), 0.2); color: rgb(var(--oc-ink-rgb)); }
+.oc-sc-x:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 1px; }
+.oc-sc-of {
+  position: absolute; left: 12px; right: 12px; text-align: center;
+  font-size: 11px; line-height: 14px; font-weight: 500; color: var(--oc-sc-color);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.oc-sc-body {
+  position: absolute; --oc-tr-size: 13px; --oc-tr-lh: 24px; /* Smaller's body line (catalog 13/24) */
+  mask-image: linear-gradient(to bottom, transparent, #000 16px, #000 calc(100% - 28px), transparent);
+}
+.oc-sc-body .oc-tr { --tr-fg: rgba(var(--oc-ink-rgb), .85); --tr-fg-2: rgba(var(--oc-ink-rgb), .55); }
+.oc-sc-body .oc-user-bubble {
+  max-width: min(100%, 248px); padding: 9px 12px; border-radius: 16px; line-height: 19px;
+  background: color-mix(in srgb, var(--oc-sc-color) 20%, transparent);
+}
+.oc-sc-foot { position: absolute; left: 16px; right: 16px; bottom: 0; display: flex; align-items: center; }
+.oc-sc-tomain, .oc-sc-sent {
+  all: unset; box-sizing: border-box; height: 26px; padding: 0 11px; border-radius: 13px; display: inline-flex;
+  align-items: center; font-size: 12px; font-weight: 600; cursor: default;
+}
+.oc-sc-tomain { color: var(--oc-on-accent); background: var(--oc-accent); }
+.oc-sc-tomain:hover { background: var(--oc-accent-hover, #4987f9); }
+.oc-sc-tomain:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 1px; }
+.oc-sc-sent { color: rgba(var(--oc-ink-rgb), 0.55); background: rgba(var(--oc-ink-rgb), 0.05); }
+
+/* The sidechat bubble and the neck share the board's charcoal fill. */
+.oc-sc-bar { position: absolute; pointer-events: auto; }
+/* flex-end: narrower than its contents (a bud out of the seam) the field gives way on the left and the send arrow stays
+   in the glass, so a bud is never an empty glass. */
+.oc-sc-bar-shape { position: absolute; inset: 0; border-radius: 24px; display: flex; align-items: center; justify-content: flex-end;
+  gap: 6px; padding: 0 min(9px, 18%) 0 clamp(0px, 100% - 43px, 18px); cursor: text; overflow: hidden; }
+/* In a trade (another sidechat takes the pane) the words that were there, inside the entering glass, crossfading with
+   its own: one glass, and words on it in every frame. */
+.oc-sc-was {
+  position: absolute; left: 18px; right: 41px; top: 50%; transform: translateY(-50%); height: 19px; pointer-events: none;
+  font-family: var(--oc-font); font-size: 13px; line-height: 19px; white-space: pre; overflow: hidden;
+  color: rgba(var(--oc-ink-rgb), 0.92);
+}
+.oc-sc-was.ph { color: rgba(var(--oc-ink-rgb), 0.38); }
+.oc-sc-bar-shape {
+  background: var(--oc-glass-neck, #272827); box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .3); backdrop-filter: none;
+}
+.oc-sc-bar-shape:focus-within {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--oc-sc-color) 55%, transparent);
+}
+.oc-sc-bar-shape.is-ghost { background: transparent; box-shadow: none; }
+.oc-bars .oc-pane-neck { background: var(--oc-glass-neck, #272827); backdrop-filter: none; }
+.oc-sc-stop { width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
+.oc-sc-ta {
+  all: unset; flex: 1; min-width: 0; height: 19px; font-family: var(--oc-font); font-size: 13px; line-height: 19px;
+  color: rgba(var(--oc-ink-rgb), 0.92); white-space: pre; overflow: hidden; resize: none; cursor: text; user-select: text; caret-color: var(--oc-sc-color);
+}
+.oc-sc-ta::placeholder { color: rgba(var(--oc-ink-rgb), 0.38); }
+.oc-sc-go {
+  all: unset; flex: none; width: 26px; height: 26px; border-radius: 13px; display: inline-flex; align-items: center;
+  justify-content: center; color: var(--oc-on-accent); background: var(--oc-accent); cursor: default;
+}
+.oc-sc-go:disabled { background: rgba(var(--oc-ink-rgb), 0.12); color: rgba(var(--oc-ink-rgb), 0.45); }
+.oc-sc-go:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 2px; }
+
+.oc-ask {
+  position: absolute; z-index: 5; height: 34px; box-sizing: border-box; display: flex; align-items: center; gap: 6px;
+  padding: 0 4px 0 6px; border-radius: 17px; pointer-events: auto;
+  font-family: var(--oc-font);
+  animation: oc-ask-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes oc-ask-in { from { opacity: 0; transform: translateX(-6px); } }
+.oc-ask.below { animation-name: oc-ask-in-below; }
+@keyframes oc-ask-in-below { from { opacity: 0; transform: translateY(-6px); } }
+.oc-ask-ball { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--oc-glass-moon, #3a3b3a); box-shadow: inset 0 0 0 0.5px rgba(var(--oc-ink-rgb), 0.25); }
+.oc-ask-chip {
+  flex: none; max-width: 120px; height: 22px; padding: 0 8px; border-radius: 11px; display: inline-flex; align-items: center;
+  font-size: 11px; font-weight: 500; color: rgba(var(--oc-ink-rgb), 0.85); background: rgba(var(--oc-ink-rgb), 0.1);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.oc-ask-input {
+  all: unset; flex: 1; min-width: 0; font-size: 13px; line-height: 18px; color: rgba(var(--oc-ink-rgb), 0.92); cursor: text; user-select: text;
+}
+.oc-ask-input::placeholder { color: rgba(var(--oc-ink-rgb), 0.42); }
+.oc-ask-send {
+  all: unset; flex: none; width: 26px; height: 26px; border-radius: 13px; display: inline-flex; align-items: center;
+  justify-content: center; color: var(--oc-on-accent); background: var(--oc-accent); cursor: default;
+}
+.oc-ask-send:focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 2px; }
+
+/* The 22 pt margin offer grows into the board's 340 × 34 capsule. */
+.oc-ask-root { position: absolute; z-index: 5; pointer-events: none; font-family: var(--oc-font); }
+.oc-ask-root .oc-ask {
+  z-index: 1; inset: 0 auto auto 0; width: 34px; padding: 0 4px 0 6px; background: transparent; box-shadow: none;
+  backdrop-filter: none; pointer-events: none; animation: none;
+  transition: width .23s cubic-bezier(.22, 1, .36, 1);
+}
+.oc-ask-root .oc-ask.expanded {
+  width: 100%; pointer-events: auto; background: var(--oc-glass-island);
+  box-shadow: var(--oc-island-edge), var(--oc-island-depth);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+.oc-ask-ball {
+  all: unset; position: relative; display: grid; place-items: center; flex: 0 0 22px; height: 22px;
+  border-radius: 50%; color: rgba(var(--oc-ink-rgb), .9); background: var(--oc-glass-moon, #3a3b3a); pointer-events: auto; cursor: default;
+  box-shadow: inset 0 0 0 .5px rgba(var(--oc-ink-rgb), .35), 0 2px 6px rgba(0,0,0,.35);
+  animation: oc-sc-birth .18s cubic-bezier(.22, 1, .36, 1) backwards;
+}
+.oc-ask-ball:focus-visible, .oc-ask-open:focus-visible { outline: 2px solid var(--oc-sc-color); outline-offset: 1px; }
+.oc-ask-root .oc-ask-chip {
+  display: block; height: auto; max-width: 110px; padding: 2px 7px; border-radius: 6px;
+  line-height: 14px; color: var(--oc-sc-color);
+}
+.oc-ask.expanded > :not(.oc-ask-ball) { animation: oc-ask-copy .11s ease .08s both; }
+@keyframes oc-ask-copy { from { opacity: 0; filter: blur(7px); } }
+.oc-ask-input { caret-color: var(--oc-sc-color); }
+.oc-ask-preview {
+  position: absolute; top: 42px; left: 42px; right: 0; pointer-events: auto;
+  color: rgba(var(--oc-ink-rgb), .85); font-size: 13px; line-height: 19px;
+  animation: oc-ask-copy .11s ease both;
+}
+.oc-ask-preview::before {
+  content: ""; position: absolute; z-index: -1; inset: -12px -12px -16px -12px; pointer-events: none;
+  background: var(--oc-glass-sc-band, rgba(32,33,32,.6)); backdrop-filter: blur(12px);
+  mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent),
+    linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 16px), transparent);
+  mask-composite: intersect;
+}
+.oc-ask-send[aria-label="Stop sidechat"], .oc-sc-go[aria-label="Stop sidechat"] { background: rgba(var(--oc-ink-rgb), .18); }
+.oc-ask-exchange { max-height: 144px; overflow: auto; scrollbar-width: thin; overflow-wrap: anywhere; }
+.oc-ask-question { margin-bottom: 5px; font-size: 11px; line-height: 14px; color: var(--oc-sc-color); }
+.oc-ask-answer { white-space: pre-wrap; user-select: text; }
+.oc-ask-actions { display: flex; gap: 6px; margin-top: 8px; }
+.oc-ask-open {
+  all: unset; height: 26px; padding: 0 11px; border-radius: 13px; font-size: 12px; font-weight: 600;
+  color: rgba(var(--oc-ink-rgb), .92); background: rgba(var(--oc-ink-rgb), .13); cursor: default;
+}
+.oc-ask-open:hover { background: rgba(var(--oc-ink-rgb), .2); }
+
+/* ExpandPane's moving glass. At rest the pane's title is the glass surface. */
+.oc-sc-margin-flight {
+  position: absolute; inset: 0 auto auto 0; width: 0; height: 0; opacity: 0; pointer-events: none; z-index: 1;
+  background: var(--oc-glass-island); backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: var(--oc-island-edge), var(--oc-island-depth);
+}
+.oc-sc-pane[data-sc-margin-flight] > * { opacity: 0 !important; pointer-events: none; }
+.oc-sc-pane[data-sc-margin-land] > :not(.oc-sc-cap) { animation: oc-ask-copy .11s ease both; }
+.oc-sc-draft-quote {
+  flex: 0 1 auto; min-width: 0; max-width: 100px; padding: 2px 7px; border-radius: 6px;
+  background: rgba(var(--oc-ink-rgb), .1); color: var(--oc-sc-color); font: 500 11px/14px var(--oc-font);
+  text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
+}
+.oc-ask-root .oc-ask.choosing { width: min(268px, 100%); }
+.oc-ask-choice { flex: 1; min-width: 0; display: flex; gap: 2px; }
+.oc-ask-choice button {
+  all: unset; flex: none; height: 26px; display: flex; align-items: center; gap: 6px;
+  padding: 0 9px; border-radius: 13px; font: 500 12px/16px var(--oc-font);
+  color: rgba(var(--oc-ink-rgb), .92); cursor: default;
+}
+.oc-ask-choice button:first-child { flex: 1; min-width: 0; background: rgba(var(--oc-ink-rgb), .1); }
+.oc-ask-choice button:hover { background: rgba(var(--oc-ink-rgb), .16); }
+.oc-ask-choice button:focus-visible { outline: 2px solid var(--oc-sc-color); }
+.oc-ask-choice-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.oc-ask-choice-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

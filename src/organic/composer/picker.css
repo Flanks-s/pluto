@@ -1,0 +1,211 @@
+
+.oc-overlays > .ocp-root { position: absolute; inset: 0; pointer-events: none; }
+.ocp-root {
+  --canvas: var(--oc-bg);
+  --label: rgba(var(--oc-ink-rgb), 0.85); --label-secondary: rgba(var(--oc-ink-rgb), 0.55); --label-tertiary: rgba(var(--oc-ink-rgb), 0.25);
+  --slider-track: rgba(var(--oc-ink-rgb), 0.16); --slider-tick: rgba(var(--oc-ink-rgb), 0.35); --slider-knob: #e6e6e6;
+  --speed-lens: rgba(var(--oc-ink-rgb), 0.07); --speed-lens-active: rgba(var(--oc-ink-rgb), 0.12); --speed-lens-rim: rgba(var(--oc-ink-rgb), 0.18);
+  --ultra-1: #8b5cf6; --ultra-2: #e152c4; --ultra-3: #ffb35c; --ultra-glow: rgba(236,92,196,0.55);
+  --speed-fast: #ffd60a; --accent: var(--oc-accent); --focus-ring: rgba(var(--oc-accent-rgb), 0.60);
+  font-family: var(--oc-font); font-size: 13px; line-height: 16px; color: var(--label);
+}
+
+/* Icons: Canopy's SF Symbol masks (Prototype.dc.html .cn-i). */
+.ocp-i { display: inline-block; flex: none; width: 1em; height: 1em; background: currentColor; vertical-align: -0.125em;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; }
+.ocp-i-dawn {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 11.8a4.4 4.4 0 0 1 8.8 0z' fill='black'/%3E%3Cpath d='M1.5 13.6h13M8 1.6v2.6M3.1 4.6l1.5 1.5M12.9 4.6l-1.5 1.5M1.4 9.2h1.6M13 9.2h1.6' stroke='black' stroke-width='1.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 11.8a4.4 4.4 0 0 1 8.8 0z' fill='black'/%3E%3Cpath d='M1.5 13.6h13M8 1.6v2.6M3.1 4.6l1.5 1.5M12.9 4.6l-1.5 1.5M1.4 9.2h1.6M13 9.2h1.6' stroke='black' stroke-width='1.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"); }
+.ocp-i-reset {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.4 8.5A4.6 4.6 0 1 0 5 4.6' stroke='black' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3Cpath d='M4.6 1.9v3.3h3.3' stroke='black' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.4 8.5A4.6 4.6 0 1 0 5 4.6' stroke='black' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3Cpath d='M4.6 1.9v3.3h3.3' stroke='black' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E"); }
+.ocp-dawn-sym { color: #ffbe6e; }
+
+/* The window catch: a click anywhere outside the controls only closes (U19); the cursor stays an arrow over the blur
+   (user 10-24: the blur is its own hit layer, never an editing cursor). */
+.ocp-catch { position: absolute; inset: 0; pointer-events: auto; cursor: default; background: transparent; }
+.ocp-root.closing .ocp-catch, .ocp-root.closing .ocp-mpk { pointer-events: none; }
+
+.ocp-mpk { position: absolute; width: 348px; display: flex; flex-direction: column; color: var(--label); pointer-events: auto; }
+
+/* Lyrics: the current model is the bottom line, large and bright; the others above it in the confirmed order, small and
+   dim; a wider gap marks a new generation. Lines are placed by --y in a fixed DOM order, so every change glides. */
+.ocp-lyrics { position: relative; display: block; padding: 0; }
+.ocp-lyric { position: absolute; left: -8px; top: 0; margin: 0; white-space: nowrap; transform-origin: 8px 50%;
+  display: flex; align-items: baseline; gap: 6px; max-width: 100%; border: 0; padding: 3px 8px; border-radius: 10px; background: none; text-align: left;
+  font: inherit; font-family: var(--oc-font-display); font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em;
+  color: color-mix(in srgb, var(--label) 34%, transparent); cursor: default; outline: none;
+  transform: translate3d(0, var(--y), 0) scale(var(--sc, 1)); opacity: var(--o, 1); filter: blur(var(--b, 0px));
+  transition: transform 0.55s cubic-bezier(.22,1.2,.36,1), opacity 0.35s ease, filter 0.35s ease, color 0.25s ease, font-size 0.4s cubic-bezier(.3,1.2,.5,1), line-height 0.4s cubic-bezier(.3,1.2,.5,1);
+  animation: ocp-lyric-in2 0.42s cubic-bezier(.2,1,.35,1) backwards; animation-delay: calc(var(--i) * 28ms); }
+@keyframes ocp-lyric-in2 { from { opacity: 0; transform: translate3d(0, calc(var(--y) + 18px), 0); filter: blur(4px); } }
+.ocp-lyric.gone { pointer-events: none; } /* macOS hitTest: a line at opacity 0 takes no click */
+.ocp-lyric:hover:not(:disabled):not(.cur) { color: color-mix(in srgb, var(--label) 62%, transparent); background: color-mix(in srgb, var(--label) 6%, transparent); }
+.ocp-lyrics.scrolling .ocp-lyric { transition: transform 0.38s cubic-bezier(.2,1.15,.35,1), opacity 0.28s ease, filter 0.28s ease, color 0.2s ease, font-size 0.3s cubic-bezier(.3,1.2,.5,1), line-height 0.3s ease; }
+.ocp-lyrics.scrolling .ocp-lyric:hover:not(.cur) { background: none; }
+.ocp-ly-ver { font-weight: 600; opacity: 0.72; }
+.ocp-ly-name { display: inline-block; }
+.ocp-lyric.cur { font-size: 28px; line-height: 34px; color: var(--label); text-shadow: 0 1px 12px color-mix(in srgb, var(--canvas) 60%, transparent); }
+.ocp-lyric.cur .ocp-ly-ver { opacity: 0.6; font-weight: 600; }
+.ocp-ly-effort { font-weight: 500; color: var(--label-secondary); }
+.ocp-ly-rem { font-weight: 500; opacity: 0.8; }
+.ocp-ly-rem.ultra { color: transparent; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(90deg, var(--ultra-1), var(--ultra-2), var(--ultra-3)); opacity: 0.55; }
+.ocp-lyric.no { color: color-mix(in srgb, var(--label) 14%, transparent); }
+.ocp-ly-note { font-size: 11px; font-weight: 500; letter-spacing: 0; color: var(--label-tertiary); font-family: var(--oc-font); }
+.ocp-ly-db { font-size: 13px; align-self: center; }
+
+/* The rolling level word (teleprompter): two stacked layers, one span per letter; the incoming word sets the baseline
+   and the outgoing one floats over it. The model name gives a small jolt with each change. */
+.ocp-roll { display: inline-flex; position: relative; vertical-align: baseline; }
+.ocp-roll-layer { display: inline-flex; white-space: pre; }
+.ocp-roll-layer:first-child { position: absolute; left: 0; top: 0; pointer-events: none; }
+.ocp-rc { display: inline-block; will-change: transform, filter, opacity; animation-duration: 0.46s; animation-timing-function: cubic-bezier(.2,1.3,.4,1); animation-fill-mode: both; animation-delay: var(--d); }
+.ocp-rin-up-a { animation-name: ocp-rin-up-a; } .ocp-rin-up-b { animation-name: ocp-rin-up-b; }
+.ocp-rin-down-a { animation-name: ocp-rin-down-a; } .ocp-rin-down-b { animation-name: ocp-rin-down-b; }
+.ocp-rout-up-a, .ocp-rout-up-b, .ocp-rout-down-a, .ocp-rout-down-b { animation-duration: 0.22s; animation-timing-function: cubic-bezier(.5,0,.8,.5); }
+.ocp-rout-up-a { animation-name: ocp-rout-up-a; } .ocp-rout-up-b { animation-name: ocp-rout-up-b; }
+.ocp-rout-down-a { animation-name: ocp-rout-down-a; } .ocp-rout-down-b { animation-name: ocp-rout-down-b; }
+@keyframes ocp-rin-up-a { 0% { opacity: 0; transform: translateY(0.62em) scale(0.92); filter: blur(7px); } 55% { opacity: 1; transform: translateY(-0.07em) scale(1.02); filter: blur(0); } 100% { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes ocp-rin-up-b { 0% { opacity: 0; transform: translateY(0.62em) scale(0.92); filter: blur(7px); } 55% { opacity: 1; transform: translateY(-0.07em) scale(1.02); filter: blur(0); } 100% { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes ocp-rin-down-a { 0% { opacity: 0; transform: translateY(-0.62em) scale(0.92); filter: blur(7px); } 55% { opacity: 1; transform: translateY(0.07em) scale(1.02); filter: blur(0); } 100% { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes ocp-rin-down-b { 0% { opacity: 0; transform: translateY(-0.62em) scale(0.92); filter: blur(7px); } 55% { opacity: 1; transform: translateY(0.07em) scale(1.02); filter: blur(0); } 100% { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes ocp-rout-up-a { from { opacity: 1; transform: none; filter: blur(0); } to { opacity: 0; transform: translateY(-0.55em) scale(0.94); filter: blur(7px); } }
+@keyframes ocp-rout-up-b { from { opacity: 1; transform: none; filter: blur(0); } to { opacity: 0; transform: translateY(-0.55em) scale(0.94); filter: blur(7px); } }
+@keyframes ocp-rout-down-a { from { opacity: 1; transform: none; filter: blur(0); } to { opacity: 0; transform: translateY(0.55em) scale(0.94); filter: blur(7px); } }
+@keyframes ocp-rout-down-b { from { opacity: 1; transform: none; filter: blur(0); } to { opacity: 0; transform: translateY(0.55em) scale(0.94); filter: blur(7px); } }
+.ocp-rstatic { animation: none; }
+.ocp-jolt-a { animation: ocp-jolt-a 0.42s cubic-bezier(.3,1.6,.5,1); } .ocp-jolt-b { animation: ocp-jolt-b 0.42s cubic-bezier(.3,1.6,.5,1); }
+@keyframes ocp-jolt-a { 0% { transform: none; } 30% { transform: translateY(-1.5px) scale(1.012); } 100% { transform: none; } }
+@keyframes ocp-jolt-b { 0% { transform: none; } 30% { transform: translateY(-1.5px) scale(1.012); } 100% { transform: none; } }
+
+/* The row under the current model: a caption (Ultra's cost, Daybreak's switch), Reset, and Daybreak. */
+/* S0102-04 W6-12: the row is one grid cell holding both of its sets (this one and the switch below), stacked; it stays
+   above the capsule (its shadow and focus ring never reach the buttons, and a press there is always the row's), and it
+   plays its entrance once, at open. */
+.ocp-cur { position: relative; z-index: 1; display: grid; margin: 2px 0 12px; animation: ocp-lyric-in 0.42s cubic-bezier(.2,1,.35,1) both; }
+.ocp-cur-set { grid-area: 1 / 1; display: flex; align-items: center; gap: 10px; min-width: 0;
+  transition: opacity 0.2s ease, visibility 0s linear 0s; }
+.ocp-cur[data-row="confirm"] > .ocp-cur-rest, .ocp-cur[data-row="rest"] > .ocp-cur-confirm {
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
+@keyframes ocp-lyric-in { from { opacity: 0; transform: translateY(18px); filter: blur(3px); } }
+.ocp-caption { flex: 1 1 auto; min-width: 0; font-size: 11px; line-height: 14px; font-weight: 600; color: var(--label-tertiary); }
+.ocp-caption.ultra { color: transparent; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(90deg, var(--ultra-1), var(--ultra-2), var(--ultra-3)); }
+.ocp-db { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; border: 0; border-radius: 999px;
+  font: inherit; font-size: 12px; font-weight: 600; color: var(--label); cursor: default; outline: none;
+  background: color-mix(in srgb, var(--label) 10%, transparent); -webkit-backdrop-filter: blur(8px) saturate(1.6); backdrop-filter: blur(8px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgba(var(--oc-ink-rgb), 0.18), inset 0 0 0 0.5px rgba(var(--oc-ink-rgb), 0.14), 0 3px 10px rgba(0,0,0,0.2);
+  transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.2s cubic-bezier(.3,1.5,.5,1); }
+.ocp-db .ocp-i { font-size: 14px; color: #ffbe6e; }
+.ocp-db:active { transform: scale(0.95); }
+.ocp-db[aria-checked="true"] { color: #2a1406; background: linear-gradient(100deg, #e9773a, #f6a95a 55%, #ffd79a);
+  box-shadow: inset 0 1px 0 rgba(var(--oc-ink-rgb), 0.45), 0 0 0 0.5px rgba(255,199,122,0.6), 0 4px 18px rgba(246,169,90,0.45); }
+.ocp-db[aria-checked="true"] .ocp-i { color: #2a1406; }
+.ocp-icon { flex: none; width: 30px; height: 30px; border: 0; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; color: var(--label); cursor: default; outline: none;
+  background: color-mix(in srgb, var(--label) 10%, transparent); -webkit-backdrop-filter: blur(8px) saturate(1.6); backdrop-filter: blur(8px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgba(var(--oc-ink-rgb), 0.18), inset 0 0 0 0.5px rgba(var(--oc-ink-rgb), 0.14), 0 3px 10px rgba(0,0,0,0.2); }
+.ocp-icon:active { transform: scale(0.94); }
+.ocp-db:focus-visible, .ocp-icon:focus-visible { box-shadow: 0 0 0 3px var(--focus-ring); }
+
+.ocp-lyric.cur.pend { background: rgba(var(--oc-accent-alt-rgb, 47, 111, 228), 0.25); }
+.ocp-cur-confirm { gap: 8px; } /* the board's fadeIn: the cross-fade of .ocp-cur-set (0.2 s, opacity only) */
+.ocp-switch, .ocp-cancel { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 30px; padding: 0 14px; border: 0; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600;
+  cursor: default; outline: none; white-space: nowrap;
+  transition: background 0.15s ease, transform 0.2s cubic-bezier(.3,1.5,.5,1); }
+.ocp-switch { flex: 1 1 auto; min-width: 0; color: var(--oc-on-accent); background: var(--oc-accent-alt, #2f6fe4);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 4px 14px rgba(var(--oc-accent-alt-rgb, 47,111,228),0.35); }
+.ocp-switch:hover { background: var(--oc-accent-hover, #3d7cf0); }
+.ocp-switch-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ocp-switch-key { flex: none; font-weight: 400; opacity: 0.7; }
+.ocp-cancel { color: var(--label); background: color-mix(in srgb, var(--label) 10%, transparent);
+  -webkit-backdrop-filter: blur(8px) saturate(1.6); backdrop-filter: blur(8px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 0 0 0.5px rgba(255,255,255,0.14),
+    0 3px 10px rgba(0,0,0,0.2); }
+.ocp-cancel:hover { background: color-mix(in srgb, var(--label) 16%, transparent); }
+.ocp-switch:active, .ocp-cancel:active { transform: scale(0.96); }
+.ocp-switch:focus-visible, .ocp-cancel:focus-visible { box-shadow: 0 0 0 3px var(--focus-ring); }
+/* W5-02: the current line ends with the gold bolt when Fast is on (board: a bolt after the level). */
+.ocp-ly-bolt { flex: none; align-self: center; margin-left: 2px; overflow: visible; }
+
+/* Reasoning in a glass capsule (as in iOS). The slot keeps its 48 px in the column; the glass itself is placed by
+   ModelPicker.tsx, growing out of the model label by its frame (macOS 0.8 placeCapsule), never by a scale. */
+.ocp-cap-slot { flex: none; height: 48px; }
+.ocp-capsule { position: absolute; left: 0; top: 0; width: 348px; height: 48px; box-sizing: border-box; border-radius: 999px;
+  background: color-mix(in srgb, var(--label) 9%, transparent); -webkit-backdrop-filter: blur(10px) saturate(1.7); backdrop-filter: blur(10px) saturate(1.7);
+  box-shadow: inset 0 1px 0 rgba(var(--oc-ink-rgb), 0.2), inset 0 0 0 0.5px rgba(var(--oc-ink-rgb), 0.14), 0 8px 26px rgba(0,0,0,0.28); }
+.ocp-capsule.morphing { overflow: hidden; }
+.ocp-capsule:focus-within { box-shadow: inset 0 1px 0 rgba(var(--oc-ink-rgb), 0.2), inset 0 0 0 0.5px rgba(var(--oc-ink-rgb), 0.14), 0 8px 26px rgba(0,0,0,0.28), 0 0 0 3px var(--focus-ring); }
+/* The slider keeps its own size, centred in the glass and cut by it while the glass grows. */
+.ocp-capsule > .ocp-slider { position: absolute; left: 50%; top: 50%; margin: -17px 0 0 -166px; }
+
+/* Slider (the xl variant): drag or click anywhere; the value snaps to ticks live. While pressed the track thickens and
+   the thumb turns to glass that stretches along the drag with speed, then springs onto the tick it lands on. */
+.ocp-slider { --th: 30px; position: relative; width: 332px; height: 34px; touch-action: none; outline: none; cursor: default; }
+.ocp-slider.active { --th: 34px; }
+.ocp-slider-track, .ocp-slider-fill { position: absolute; top: calc((34px - var(--th)) / 2); height: var(--th); border-radius: 999px;
+  transition: top 0.2s cubic-bezier(.3,1.35,.5,1), height 0.2s cubic-bezier(.3,1.35,.5,1); }
+.ocp-slider-track { left: 0; background: var(--slider-track); }
+.ocp-slider-fill { left: 0; overflow: hidden; background: var(--accent);
+  transition: top 0.2s cubic-bezier(.3,1.35,.5,1), height 0.2s cubic-bezier(.3,1.35,.5,1), width 0.3s cubic-bezier(.3,1.4,.5,1); }
+.ocp-slider.active .ocp-slider-fill { transition: top 0.2s cubic-bezier(.3,1.35,.5,1), height 0.2s cubic-bezier(.3,1.35,.5,1); }
+.ocp-slider-tick { position: absolute; top: calc(34px / 2 - 3px); width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--slider-tick); pointer-events: none; transition: background-color 0.15s ease; }
+.ocp-slider-tick.on { background: rgba(var(--oc-ink-rgb), 0.7); }
+.ocp-slider-knob { position: absolute; top: 4px; width: 26px; height: 26px; margin-left: -13px; border-radius: 999px; pointer-events: none; background: var(--slider-knob);
+  box-shadow: 0 0 0 0.5px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.3);
+  transform: scale(var(--sx, 1), var(--sy, 1));
+  transition: transform 0.22s cubic-bezier(.3,1.5,.5,1), background-color 0.18s ease, box-shadow 0.18s ease, left 0.26s cubic-bezier(.3,1.4,.5,1); }
+.ocp-slider.active .ocp-slider-knob { transition: transform 0.1s ease-out, background-color 0.18s ease, box-shadow 0.18s ease;
+  background: rgba(var(--oc-ink-rgb), 0.20); -webkit-backdrop-filter: blur(1px) saturate(1.8); backdrop-filter: blur(1px) saturate(1.8);
+  box-shadow: inset 0 0 0 1px rgba(var(--oc-ink-rgb), 0.75), inset 0 -3px 6px rgba(var(--oc-ink-rgb), 0.25), 0 3px 10px rgba(0,0,0,0.28); }
+/* Ultra: the authored aurora colours, held still (0.8 M11.47); the thumb picks up their glow. The stretch of track
+   leading to Ultra carries a faint aurora so the top level still reads as special. */
+.ocp-slider.ultra .ocp-slider-fill { background: linear-gradient(90deg, var(--accent) 0%, var(--ultra-1) 38%, var(--ultra-2) 68%, var(--ultra-3) 100%); }
+.ocp-slider.ultra:not(.active) .ocp-slider-knob { box-shadow: 0 0 0 0.5px rgba(0,0,0,0.14), 0 0 10px var(--ultra-glow), 0 0 22px var(--ultra-glow); }
+.ocp-slider.ultra .ocp-slider-tick.on { background: rgba(var(--oc-ink-rgb), 0.55); }
+.ocp-ultra-hint { position: absolute; top: calc((34px - var(--th)) / 2); height: var(--th); border-radius: 0 999px 999px 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ultra-1) 30%, transparent) 40%, color-mix(in srgb, var(--ultra-2) 34%, transparent) 75%, color-mix(in srgb, var(--ultra-3) 30%, transparent));
+  transition: top 0.2s cubic-bezier(.3,1.35,.5,1), height 0.2s cubic-bezier(.3,1.35,.5,1); }
+.ocp-mpk.db-on .ocp-slider:not(.ultra) .ocp-slider-fill { background: linear-gradient(90deg, #e9773a, #f6a95a 55%, #ffd79a); }
+
+/* Speed: a slider with no visible track. Three large bolts at 1/6, 1/2 and 5/6 of the width; a glass lens marks the
+   level and is dragged or clicked between them. One lit = Standard, two = Fast, three = Ultrafast. */
+.ocp-speed { position: relative; height: 48px; margin: 10px 8px 0; touch-action: none; outline: none; cursor: default;
+  animation: ocp-cap-in 0.5s cubic-bezier(.25,1.3,.45,1) 0.05s both; }
+@keyframes ocp-cap-in { from { opacity: 0; transform: translateY(16px) scale(0.94); } }
+.ocp-speed-lens { position: absolute; top: 2px; width: 72px; height: 44px; margin-left: -36px; border-radius: 999px;
+  background: var(--speed-lens); -webkit-backdrop-filter: blur(2px) saturate(1.6); backdrop-filter: blur(2px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px var(--speed-lens-rim), inset 0 1px 0 var(--speed-lens-rim), 0 4px 14px rgba(0,0,0,0.22);
+  transform: scale(var(--sx, 1), var(--sy, 1));
+  transition: left 0.32s cubic-bezier(.3,1.4,.5,1), transform 0.22s cubic-bezier(.3,1.5,.5,1), background-color 0.18s ease; }
+.ocp-speed.active .ocp-speed-lens { transition: transform 0.1s ease-out, background-color 0.18s ease; background: var(--speed-lens-active); }
+.ocp-speed:focus-visible .ocp-speed-lens { box-shadow: 0 0 0 0.5px rgba(0,0,0,0.14), 0 1px 4px rgba(0,0,0,0.24), 0 0 0 3px var(--focus-ring); }
+.ocp-bolt { position: absolute; top: 2px; width: 72px; height: 44px; margin-left: -36px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.ocp-bolt i { display: block; width: 26px; height: 26px; background: var(--label-tertiary);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9.6 1 3 9.2h4.3L6.2 15 13 6.6H8.6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9.6 1 3 9.2h4.3L6.2 15 13 6.6H8.6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: background-color 0.15s ease, transform 0.2s cubic-bezier(.3,1.6,.5,1); }
+.ocp-bolt.off i { background: var(--label-tertiary);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9.6 1 3 9.2h4.3L6.2 15 13 6.6H8.6z' fill='none' stroke='black' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9.6 1 3 9.2h4.3L6.2 15 13 6.6H8.6z' fill='none' stroke='black' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.ocp-speed.active .ocp-bolt.lit i { transform: scale(1.08); }
+.ocp-speed-1 .ocp-bolt.lit i { background: var(--label); }
+.ocp-speed-2 .ocp-bolt.lit i { background: var(--speed-fast); filter: drop-shadow(0 0 4px rgba(255,214,10,0.35)); }
+.ocp-speed-3 .ocp-bolt.lit i { background: linear-gradient(160deg, var(--ultra-3), var(--ultra-2) 55%, var(--ultra-1)); filter: drop-shadow(0 0 2px var(--ultra-glow)); }
+.ocp-speed-name { margin-top: 4px; text-align: center; font-size: 12px; line-height: 15px; color: var(--label-secondary);
+  animation: ocp-lyric-in 0.5s ease 0.08s both; }
+.ocp-speed-name.ocp-speed-2 { color: var(--label); }
+.ocp-speed-name.ocp-speed-3 { font-weight: 600; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(90deg, var(--ultra-3), var(--ultra-2), var(--ultra-1)); }
+
+/* Closing: the lines, the caption row and the speed sink a little and fade; the glass shrinks back into the label. */
+.ocp-mpk.out .ocp-lyrics, .ocp-mpk.out .ocp-cur, .ocp-mpk.out .ocp-speed, .ocp-mpk.out .ocp-speed-name {
+  opacity: 0; transform: translateY(10px); transition: opacity 0.16s ease-in, transform 0.2s ease-in; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ocp-lyric, .ocp-cur, .ocp-speed, .ocp-speed-name, .ocp-blur, .ocp-mpk { animation: none !important; transition: none !important; }
+  .ocp-switch, .ocp-cancel, .ocp-cur-set { animation: none !important; transition: none !important; }
+  .ocp-rc, .ocp-jolt-a, .ocp-jolt-b { animation: none !important; }
+  .ocp-roll-layer:first-child { display: none; }
+  .ocp-slider-knob, .ocp-speed-lens { transform: none !important; }
+}

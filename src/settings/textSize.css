@@ -1,0 +1,4 @@
+.oc-peek .oc-peek-lyrics-in > .oc-brief-peek {
+  --oc-brief-size: var(--oc-peek-size, 18px);
+  --oc-brief-lh: var(--oc-peek-lh, 23px);
+}
